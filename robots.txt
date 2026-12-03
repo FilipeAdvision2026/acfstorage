@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /area-cliente.html
+Sitemap: https://DOMINIO/sitemap.xml

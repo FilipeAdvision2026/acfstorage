@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Área de cliente · ACF Storage+</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+@font-face{font-family:Saira;src:url(fonts/saira.woff) format("woff");font-weight:400 700;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff) format("woff");font-weight:400 600;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/plexmono-500.woff) format("woff");font-weight:500;font-display:swap}
+:root{--brand:#1457a3;--brand-d:#0e3f78;--bg:#f4f7fb;--surface:#fff;--fg:#0f1d31;--muted:#52627a;--line:#d6dfeb;--soft:#e3edf8;--ok:#1f7a4d;--ok-bg:#e2f3ea;--warn:#9a6406;--warn-bg:#fbf0d9;--bad:#b3261e;--bad-bg:#fbe6e4;
+--display:"Saira","Archivo",system-ui,sans-serif;--body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1320;--surface:#121d2e;--fg:#e5ecf6;--muted:#9aa9be;--line:#24344b;--soft:#16294a;--brand:#6aa3e8;--brand-d:#9cc3f2;--ok:#5fd09a;--ok-bg:#123526;--warn:#f0bd5c;--warn-bg:#3a2c10;--bad:#ff8a80;--bad-bg:#3b1715;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1320;--surface:#121d2e;--fg:#e5ecf6;--muted:#9aa9be;--line:#24344b;--soft:#16294a;--brand:#6aa3e8;--brand-d:#9cc3f2;--ok:#5fd09a;--ok-bg:#123526;--warn:#f0bd5c;--warn-bg:#3a2c10;--bad:#ff8a80;--bad-bg:#3b1715;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--brand)}
+header.top{background:#1457a3;color:#fff}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--display);font-weight:600;font-size:1.1rem}
+.brand svg{width:30px;height:30px}
+header.top .sp{flex:1}
+header.top .who{font-size:.9rem;opacity:.9;text-align:right;line-height:1.25}
+.btn{font:inherit;font-weight:600;border-radius:10px;border:1px solid transparent;padding:10px 16px;cursor:pointer;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:42px}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--brand);border-color:var(--line)}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:.88rem}
+.btn.light{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
+main{flex:1;padding:24px 0 48px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0}
+h1{font-size:1.7rem}h2{font-size:1.2rem;margin-bottom:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.login{max-width:440px;margin:24px auto}
+.login p{color:var(--muted);margin:6px 0 18px}
+label{display:block;font-weight:600;font-size:.9rem;margin:0 0 6px}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+.field{margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+.msg{border-radius:10px;padding:10px 12px;font-size:.92rem;margin:12px 0 0}
+.msg.err{background:var(--bad-bg);color:var(--bad)}.msg.ok{background:var(--ok-bg);color:var(--ok)}.msg.info{background:var(--soft);color:var(--fg)}
+.code{font-family:var(--mono);letter-spacing:.4em;font-size:1.4rem;text-align:center}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:18px 0 20px;overflow-x:auto}
+.tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
+.list{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.row .ic{flex:none;width:38px;height:38px;border-radius:10px;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-family:var(--mono);font-size:.7rem;font-weight:500}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;overflow-wrap:anywhere}.row .tx small{color:var(--muted)}
+.row .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600;background:var(--soft);color:var(--brand)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.empty{color:var(--muted);text-align:center;padding:28px 12px;border:1px dashed var(--line);border-radius:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{overflow-x:auto}
+.split{display:grid;grid-template-columns:300px 1fr;gap:18px}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+.cl-list{max-height:560px;overflow:auto;display:grid;gap:6px}
+.cl-list button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:9px 12px;cursor:pointer}
+.cl-list button[aria-current=true]{border-color:var(--brand);background:var(--soft)}
+.cl-list small{display:block;color:var(--muted)}
+.sec{margin-top:22px}
+.note{color:var(--muted);font-size:.88rem}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding:18px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.92rem;z-index:50;max-width:calc(100% - 32px)}
+header .brand img.logo{height:34px;width:auto;display:block}</style>
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="ACF Storage+ – voltar ao site"><img class="logo" src="data:image/png;base64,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" alt="ACF Storage+"></a>
+  <span class="sp"></span>
+  <span class="who" id="who" hidden></span>
+  <button class="btn light sm" id="sair" type="button" hidden>Sair</button>
+</div></header>
+
+<main><div class="wrap">
+
+  <!-- Indisponível (sem configuração) -->
+  <section id="v-off" hidden class="card login">
+    <h1>Área de cliente</h1>
+    <p>A Área de cliente está a ser preparada. Para pedir documentos ou fazer um pedido, contacte-nos por <a href="mailto:geral@acfadvision.com">email</a> ou WhatsApp (+351 910 962 551).</p>
+  </section>
+
+  <!-- Entrar -->
+  <section id="v-login" hidden class="card login">
+    <h1>Área de cliente</h1>
+    <p>Entre com o email que nos deu no contrato. Enviamos um código de 6 algarismos para esse email; não precisa de palavra-passe.</p>
+    <form id="f-mail" novalidate>
+      <div class="field"><label for="l-mail">Email</label><input id="l-mail" type="email" autocomplete="email" required inputmode="email" placeholder="nome@exemplo.pt"></div>
+      <button class="btn" type="submit" id="b-mail" style="width:100%">Enviar código</button>
+    </form>
+    <form id="f-code" novalidate hidden>
+      <div class="field"><label for="l-code">Código recebido por email</label><input id="l-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••"></div>
+      <button class="btn" type="submit" id="b-code" style="width:100%">Entrar</button>
+      <p class="note" style="margin:12px 0 0">Também pode carregar no link do email. Não chegou? Veja o spam ou <a href="#" id="l-outra">use outro email</a>.</p>
+    </form>
+    <div id="l-msg" class="msg" hidden role="status"></div>
+  </section>
+
+  <!-- Cliente -->
+  <section id="v-cli" hidden>
+    <h1 id="c-ola">Olá</h1>
+    <p class="note" id="c-sub" style="margin:4px 0 0"></p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="docs">Documentos</button>
+      <button role="tab" aria-selected="false" data-tab="boxes">As minhas boxes</button>
+      <button role="tab" aria-selected="false" data-tab="pedidos">Pedidos</button>
+    </div>
+    <div data-pane="docs">
+      <div class="filters" id="c-filt"></div>
+      <div class="list" id="c-docs"></div>
+    </div>
+    <div data-pane="boxes" hidden>
+      <div class="tbl card" style="padding:4px 12px"><table><thead><tr><th>Box</th><th>Descrição</th><th>Contrato</th><th>Período</th><th class="num">Mensalidade</th></tr></thead><tbody id="c-boxes"></tbody></table></div>
+      <p class="note" style="margin-top:10px">Os códigos de acesso às fechaduras são enviados à parte, por segurança.</p>
+    </div>
+    <div data-pane="pedidos" hidden>
+      <div class="card">
+        <h2>Fazer um pedido</h2>
+        <form id="f-ped" novalidate>
+          <div class="grid2">
+            <div class="field"><label for="p-tipo">Tipo de pedido</label><select id="p-tipo">
+              <option>Devolução de bens</option><option>Recolha de bens</option><option>Novo código de acesso</option><option>Segunda via de documento</option><option>Alteração de dados</option><option>Terminar contrato</option><option>Outro</option></select></div>
+            <div class="field"><label for="p-data">Data pretendida (opcional)</label><input id="p-data" type="date"></div>
+          </div>
+          <div class="field" id="w-mor"><label for="p-mor">Morada (se houver transporte)</label><input id="p-mor" autocomplete="street-address" placeholder="Rua, n.º, código postal, localidade"></div>
+          <div class="field"><label for="p-txt">Detalhes</label><textarea id="p-txt" rows="4" placeholder="Diga-nos o que precisa"></textarea></div>
+          <button class="btn" type="submit" id="b-ped">Enviar pedido</button>
+          <div id="p-msg" class="msg" hidden role="status"></div>
+        </form>
+      </div>
+      <div class="sec"><h2>Os meus pedidos</h2><div class="list" id="c-peds"></div></div>
+    </div>
+  </section>
+
+  <!-- Equipa -->
+  <section id="v-eq" hidden>
+    <h1>Gestão da Área de cliente</h1>
+    <p class="note" style="margin:4px 0 0">Crie os clientes, associe as boxes e carregue os documentos. O cliente entra com o email registado aqui.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="eq-cli">Clientes</button>
+      <button role="tab" aria-selected="false" data-tab="eq-ped">Pedidos <span class="pill" id="eq-n" hidden></span></button>
+    </div>
+    <div data-pane="eq-cli">
+      <div class="split">
+        <div>
+          <div class="field"><input id="e-q" type="search" placeholder="Procurar cliente" aria-label="Procurar cliente"></div>
+          <button class="btn ghost" type="button" id="e-novo" style="width:100%;margin-bottom:10px">+ Novo cliente</button>
+          <div class="cl-list" id="e-lista"></div>
+        </div>
+        <div id="e-det"><div class="empty">Escolha um cliente ou crie um novo.</div></div>
+      </div>
+    </div>
+    <div data-pane="eq-ped" hidden><div class="list" id="e-peds"></div></div>
+  </section>
+
+</div></main>
+<footer><div class="wrap"><span>© ACF Storage+ · Alfredo Cortegaça &amp; Filhos Advision, Lda.</span><span><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · <a href="index.html">Voltar ao site</a></span></div></footer>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== Configuração (Supabase: Settings › API) ===== */
+const SUPA_URL = "https://jubsaydhmadgerfssagb.supabase.co";      // ex.: https://xxxx.supabase.co
+const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1YnNheWRobWFkZ2VyZnNzYWdiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODY3NjEsImV4cCI6MjExMTg2Mjc2MX0.kCYAVE1mfl2GXKls9aJ5kijULWPQG5zrmbuMim1EkMY";      // anon public key
+const ENVIO_EMAIL = "geral@acfadvision.com";
+/* ================================================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=v=>v==null?"—":Number(v).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const dmy=d=>d?new Date(d+(String(d).length===10?"T12:00":"")).toLocaleDateString("pt-PT"):"—";
+const TIPOS=["Contrato","Fatura","Mapa de consumos","Inventário","Recibo","Outro"];
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=!1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=!0,3500)}
+function msg(id,t,k="info"){const e=$(id);if(!t){e.hidden=!0;return}e.textContent=t;e.className="msg "+k;e.hidden=!1}
+function ver(v){["v-off","v-login","v-cli","v-eq"].forEach(x=>$(x).hidden=x!==v)}
+function tabs(root){root.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{root.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute("aria-selected",x===b));root.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)})}
+tabs($("v-cli"));tabs($("v-eq"));
+async function enviarEmail(dados){try{const r=await fetch("https://formsubmit.co/ajax/"+ENVIO_EMAIL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(dados)});return r.ok}catch{return!1}}
+
+let sb=null,SESS=null,CLI=null,EQUIPA=!1;
+if(!SUPA_URL||!SUPA_KEY||!window.supabase){ver("v-off")}
+else{
+  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:!0,autoRefreshToken:!0}});
+  iniciar();
+}
+async function iniciar(){
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session){SESS=data.session;await entrar()}else ver("v-login");
+}
+/* ----- login por código ----- */
+let EMAIL="";
+$("f-mail").onsubmit=async e=>{e.preventDefault();const m=$("l-mail").value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){msg("l-msg","Escreva um email válido.","err");return}
+  $("b-mail").disabled=!0;msg("l-msg","");
+  try{const {data:ok,error:e1}=await sb.rpc("email_autorizado",{p_email:m});if(e1)throw e1;
+    if(!ok){msg("l-msg","Este email não tem acesso à Área de cliente. Se é cliente, confirme o email do contrato ou fale connosco.","err");return}
+    const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:!0,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+    EMAIL=m;$("f-mail").hidden=!0;$("f-code").hidden=!1;$("l-code").focus();msg("l-msg","Enviámos um código para "+m+". Pode demorar um minuto.","ok");
+  }catch(err){console.error(err);msg("l-msg",/rate|seconds/i.test(err.message||"")?"Já pedimos um código há pouco. Espere um minuto e tente de novo.":/fetch|network|load failed/i.test(String(err.message||err))?"Sem ligação ao servidor da Área de cliente. Se estiver a ver a página dentro do Claude, abra-a no site alojado.":"Não foi possível enviar o código ("+(err.message||"erro")+"). Tente de novo.","err")}
+  finally{$("b-mail").disabled=!1}};
+$("f-code").onsubmit=async e=>{e.preventDefault();const c=$("l-code").value.replace(/\D/g,"");if(c.length<6){msg("l-msg","Escreva o código de 6 algarismos.","err");return}
+  $("b-code").disabled=!0;
+  try{const {data,error}=await sb.auth.verifyOtp({email:EMAIL,token:c,type:"email"});if(error)throw error;SESS=data.session;msg("l-msg","");await entrar()}
+  catch{msg("l-msg","Código errado ou expirado. Peça um novo.","err")}finally{$("b-code").disabled=!1}};
+$("l-outra").onclick=e=>{e.preventDefault();$("f-code").hidden=!0;$("f-mail").hidden=!1;$("l-code").value="";msg("l-msg","")};
+$("sair").onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+async function entrar(){
+  const email=SESS.user.email;$("who").textContent=email;$("who").hidden=!1;$("sair").hidden=!1;
+  const {data:eq}=await sb.rpc("e_equipa");EQUIPA=!!eq;
+  if(EQUIPA){ver("v-eq");await eqCarregar();return}
+  await sb.rpc("ligar_conta");
+  const {data:cl}=await sb.from("clientes").select("*").eq("user_id",SESS.user.id).maybeSingle();
+  if(!cl){ver("v-login");msg("l-msg","Esta conta não está associada a nenhum cliente. Fale connosco.","err");await sb.auth.signOut();return}
+  CLI=cl;ver("v-cli");$("c-ola").textContent="Olá, "+cl.nome.split(/\s+/)[0];$("c-sub").textContent=[cl.nome,cl.codigo?"Cliente "+cl.codigo:""].filter(Boolean).join(" · ");
+  cliDocs();cliBoxes();cliPeds();
+}
+/* ----- cliente ----- */
+let DOCS=[],FILT="Todos";
+async function cliDocs(){const {data}=await sb.from("documentos").select("*").order("data",{ascending:!1});DOCS=data||[];desenharDocs($("c-docs"),DOCS,!1);filtros()}
+function filtros(){const tipos=["Todos",...TIPOS.filter(t=>DOCS.some(d=>d.tipo===t))];$("c-filt").innerHTML=DOCS.length?tipos.map(t=>`<button type="button" aria-pressed="${t===FILT}">${esc(t)}</button>`).join(""):"";
+  $("c-filt").querySelectorAll("button").forEach(b=>b.onclick=()=>{FILT=b.textContent;filtros();desenharDocs($("c-docs"),FILT==="Todos"?DOCS:DOCS.filter(d=>d.tipo===FILT),!1)})}
+function desenharDocs(el,docs,gerir){
+  el.innerHTML=docs.length?docs.map(d=>`<div class="row"><span class="ic">${esc((d.ficheiro.split(".").pop()||"pdf").toUpperCase())}</span><span class="tx"><b>${esc(d.titulo)}</b><small>${esc(d.tipo)} · ${dmy(d.data)}${d.tamanho?" · "+Math.max(1,Math.round(d.tamanho/1024))+" kB":""}</small></span><span class="ac"><button class="btn sm" type="button" data-abrir="${d.id}">Abrir</button>${gerir?`<button class="btn danger sm" type="button" data-apagar="${d.id}">Apagar</button>`:""}</span></div>`).join("")
+    :`<div class="empty">${gerir?"Ainda não carregou documentos para este cliente.":"Ainda não há documentos. Os contratos, faturas e mapas de consumo aparecem aqui assim que os enviarmos."}</div>`;
+  el.querySelectorAll("[data-abrir]").forEach(b=>b.onclick=()=>abrirDoc(docs.find(d=>d.id===b.dataset.abrir)));
+  el.querySelectorAll("[data-apagar]").forEach(b=>b.onclick=()=>apagarDoc(docs.find(d=>d.id===b.dataset.apagar),b));
+}
+async function abrirDoc(d){const w=window.open("","_blank");const {data,error}=await sb.storage.from("documentos").createSignedUrl(d.ficheiro,120);
+  if(error||!data){w&&w.close();toast("Não foi possível abrir o documento.");return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
+async function cliBoxes(){const {data}=await sb.from("unidades").select("*").order("unidade");const u=data||[];
+  $("c-boxes").innerHTML=u.length?u.map(x=>`<tr><td><b>${esc(x.unidade)}</b></td><td>${esc(x.descricao||"")}</td><td>${esc(x.contrato||"—")}</td><td>${dmy(x.inicio)} – ${x.fim?dmy(x.fim):"sem fim"}</td><td class="num">${eur(x.mensalidade)}</td></tr>`).join(""):`<tr><td colspan="5" class="note">Sem boxes associadas.</td></tr>`}
+const corEst=e=>e==="Concluído"?"ok":e==="Em curso"?"warn":"";
+async function cliPeds(){const {data}=await sb.from("pedidos").select("*").order("criado",{ascending:!1}).limit(30);const p=data||[];
+  $("c-peds").innerHTML=p.length?p.map(x=>`<div class="row"><span class="tx"><b>${esc(x.tipo)}</b><small>${new Date(x.criado).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}${x.detalhes&&x.detalhes.texto?" · "+esc(x.detalhes.texto.slice(0,90)):""}</small></span><span class="pill ${corEst(x.estado)}">${esc(x.estado)}</span></div>`).join(""):'<div class="empty">Ainda não fez pedidos.</div>'}
+$("p-tipo").onchange=()=>{$("w-mor").hidden=!/Devolu|Recolha/.test($("p-tipo").value)};
+$("f-ped").onsubmit=async e=>{e.preventDefault();const tipo=$("p-tipo").value,texto=$("p-txt").value.trim(),data=$("p-data").value,morada=$("w-mor").hidden?"":$("p-mor").value.trim();
+  if(!texto&&!morada){msg("p-msg","Escreva os detalhes do pedido.","err");return}
+  $("b-ped").disabled=!0;
+  const det={texto,data,morada};
+  const {error}=await sb.from("pedidos").insert({cliente_id:CLI.id,tipo,detalhes:det});
+  if(error){msg("p-msg","Não foi possível registar o pedido. Tente de novo.","err");$("b-ped").disabled=!1;return}
+  enviarEmail({_subject:`Área de cliente · ${tipo} · ${CLI.nome}`,_template:"table",Cliente:CLI.nome,"Código":CLI.codigo||"—",Email:CLI.email,Pedido:tipo,"Data pretendida":data?dmy(data):"—",Morada:morada||"—",Detalhes:texto||"—"});
+  msg("p-msg","Pedido enviado. Respondemos por email.","ok");$("p-txt").value="";$("p-mor").value="";$("p-data").value="";$("b-ped").disabled=!1;cliPeds()};
+$("w-mor").hidden=!/Devolu|Recolha/.test($("p-tipo").value);
+
+/* ----- equipa ----- */
+let CLIS=[],SEL=null;
+async function eqCarregar(){const {data}=await sb.from("clientes").select("*").order("nome");CLIS=data||[];eqLista();eqPedidos()}
+function eqLista(){const q=$("e-q").value.trim().toLowerCase();const l=CLIS.filter(c=>!q||[c.nome,c.email,c.codigo,c.nif].join(" ").toLowerCase().includes(q));
+  $("e-lista").innerHTML=l.length?l.map(c=>`<button type="button" data-cl="${c.id}" aria-current="${SEL&&SEL.id===c.id}"><b>${esc(c.nome)}</b><small>${esc(c.codigo||"")}${c.codigo?" · ":""}${esc(c.email)}${c.user_id?"":" · ainda não entrou"}</small></button>`).join(""):'<p class="note">Sem clientes.</p>';
+  $("e-lista").querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>eqAbrir(CLIS.find(c=>c.id===b.dataset.cl)))}
+$("e-q").oninput=eqLista;
+$("e-novo").onclick=()=>eqAbrir(null);
+async function eqAbrir(c){SEL=c;eqLista();const novo=!c;c=c||{nome:"",email:"",codigo:"",nif:"",telefone:"",ativo:!0};
+  $("e-det").innerHTML=`<div class="card"><h2>${novo?"Novo cliente":esc(c.nome)}</h2>
+   <form id="f-cl" novalidate><div class="grid2">
+    <div class="field"><label for="k-nome">Nome</label><input id="k-nome" value="${esc(c.nome)}" required></div>
+    <div class="field"><label for="k-mail">Email de acesso</label><input id="k-mail" type="email" value="${esc(c.email)}" required></div>
+    <div class="field"><label for="k-cod">Código de cliente</label><input id="k-cod" value="${esc(c.codigo||"")}" placeholder="C07"></div>
+    <div class="field"><label for="k-nif">NIF</label><input id="k-nif" value="${esc(c.nif||"")}"></div>
+    <div class="field"><label for="k-tel">Telefone</label><input id="k-tel" value="${esc(c.telefone||"")}"></div>
+    <div class="field"><label for="k-at">Acesso</label><select id="k-at"><option value="1" ${c.ativo?"selected":""}>Ativo</option><option value="0" ${c.ativo?"":"selected"}>Bloqueado</option></select></div>
+   </div><button class="btn" type="submit">${novo?"Criar cliente":"Guardar"}</button>${!novo&&c.user_id?' <span class="pill ok">Já entrou na Área de cliente</span>':""}<div id="k-msg" class="msg" hidden></div></form></div>
+   ${novo?"":`<div class="card sec"><h2>Documentos</h2>
+     <form id="f-doc" class="grid2" novalidate>
+      <div class="field"><label for="d-tipo">Tipo</label><select id="d-tipo">${TIPOS.map(t=>`<option>${t}</option>`).join("")}</select></div>
+      <div class="field"><label for="d-data">Data</label><input id="d-data" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+      <div class="field" style="grid-column:1/-1"><label for="d-tit">Título</label><input id="d-tit" placeholder="Ex.: Fatura FT 2026/65 · novembro"></div>
+      <div class="field" style="grid-column:1/-1"><label for="d-fich">Ficheiro (PDF ou imagem, até 20 MB)</label><input id="d-fich" type="file" accept="application/pdf,image/jpeg,image/png" multiple></div>
+      <div style="grid-column:1/-1"><button class="btn" type="submit" id="b-doc">Carregar</button><div id="d-msg" class="msg" hidden></div></div>
+     </form><div class="list sec" id="e-docs"></div></div>
+     <div class="card sec"><h2>Boxes e serviços</h2><div class="tbl"><table><thead><tr><th>Box</th><th>Descrição</th><th>Contrato</th><th>Início</th><th>Fim</th><th class="num">Mensal</th><th></th></tr></thead><tbody id="e-boxes"></tbody></table></div>
+      <form id="f-box" class="grid2 sec" novalidate>
+       <div class="field"><label for="u-un">Box</label><input id="u-un" placeholder="B008"></div>
+       <div class="field"><label for="u-de">Descrição</label><input id="u-de" placeholder="Box self-storage 15 m²"></div>
+       <div class="field"><label for="u-ct">Contrato</label><input id="u-ct" placeholder="CT012"></div>
+       <div class="field"><label for="u-me">Mensalidade (€ s/ IVA)</label><input id="u-me" type="number" step="0.01" min="0"></div>
+       <div class="field"><label for="u-in">Início</label><input id="u-in" type="date"></div>
+       <div class="field"><label for="u-fi">Fim (opcional)</label><input id="u-fi" type="date"></div>
+       <div style="grid-column:1/-1"><button class="btn ghost" type="submit">+ Acrescentar box</button></div>
+      </form></div>`}`;
+  $("f-cl").onsubmit=async e=>{e.preventDefault();const d={nome:$("k-nome").value.trim(),email:$("k-mail").value.trim().toLowerCase(),codigo:$("k-cod").value.trim()||null,nif:$("k-nif").value.trim()||null,telefone:$("k-tel").value.trim()||null,ativo:$("k-at").value==="1"};
+    if(!d.nome||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){msg("k-msg","Indique o nome e um email válido.","err");return}
+    const r=novo?await sb.from("clientes").insert(d).select().single():await sb.from("clientes").update(d).eq("id",c.id).select().single();
+    if(r.error){msg("k-msg",/duplicate|unique/i.test(r.error.message)?"Já existe um cliente com esse email ou código.":"Não foi possível guardar.","err");return}
+    toast(novo?"Cliente criado. Já pode entrar com o email "+d.email:"Guardado");await eqCarregar();eqAbrir(CLIS.find(x=>x.id===r.data.id))};
+  if(novo)return;
+  eqDocs(c);eqBoxes(c);
+  $("f-doc").onsubmit=async e=>{e.preventDefault();const fs=[...$("d-fich").files];if(!fs.length){msg("d-msg","Escolha o ficheiro.","err");return}
+    $("b-doc").disabled=!0;let ok=0;
+    for(const f of fs){if(f.size>20971520){msg("d-msg",f.name+": maior que 20 MB.","err");continue}
+      const ext=(f.name.split(".").pop()||"pdf").toLowerCase(),cam=`${c.id}/${crypto.randomUUID()}.${ext}`;
+      const up=await sb.storage.from("documentos").upload(cam,f,{contentType:f.type||"application/pdf",upsert:!1});
+      if(up.error){msg("d-msg","Falhou o envio de "+f.name+".","err");continue}
+      const tit=(fs.length>1||!$("d-tit").value.trim())?f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," "):$("d-tit").value.trim();
+      const ins=await sb.from("documentos").insert({cliente_id:c.id,tipo:$("d-tipo").value,titulo:tit,data:$("d-data").value||new Date().toISOString().slice(0,10),ficheiro:cam,tamanho:f.size,criado_por:SESS.user.email});
+      if(ins.error){await sb.storage.from("documentos").remove([cam]);msg("d-msg","Falhou o registo de "+f.name+".","err");continue}ok++}
+    $("b-doc").disabled=!1;if(ok){msg("d-msg",ok+" documento(s) carregado(s). O cliente já os vê na Área de cliente.","ok");$("d-fich").value="";$("d-tit").value=""}eqDocs(c)};
+  $("f-box").onsubmit=async e=>{e.preventDefault();const u=$("u-un").value.trim().toUpperCase();if(!u){$("u-un").focus();return}
+    const r=await sb.from("unidades").insert({cliente_id:c.id,unidade:u,descricao:$("u-de").value.trim()||null,contrato:$("u-ct").value.trim()||null,mensalidade:$("u-me").value===""?null:Number($("u-me").value),inicio:$("u-in").value||null,fim:$("u-fi").value||null});
+    if(r.error){toast("Não foi possível acrescentar.");return}$("f-box").reset();eqBoxes(c)};
+}
+async function eqDocs(c){const {data}=await sb.from("documentos").select("*").eq("cliente_id",c.id).order("data",{ascending:!1});desenharDocs($("e-docs"),data||[],!0)}
+async function apagarDoc(d,b){if(b.dataset.conf!=="1"){b.dataset.conf="1";b.textContent="Confirmar";setTimeout(()=>{b.dataset.conf="";b.textContent="Apagar"},4000);return}
+  await sb.storage.from("documentos").remove([d.ficheiro]);const r=await sb.from("documentos").delete().eq("id",d.id);if(r.error){toast("Não foi possível apagar.");return}toast("Documento apagado");eqDocs(SEL)}
+async function eqBoxes(c){const {data}=await sb.from("unidades").select("*").eq("cliente_id",c.id).order("unidade");const u=data||[];
+  $("e-boxes").innerHTML=u.length?u.map(x=>`<tr><td><b>${esc(x.unidade)}</b></td><td>${esc(x.descricao||"")}</td><td>${esc(x.contrato||"")}</td><td>${dmy(x.inicio)}</td><td>${x.fim?dmy(x.fim):"—"}</td><td class="num">${eur(x.mensalidade)}</td><td><button class="btn danger sm" type="button" data-ub="${x.id}">Tirar</button></td></tr>`).join(""):'<tr><td colspan="7" class="note">Sem boxes.</td></tr>';
+  $("e-boxes").querySelectorAll("[data-ub]").forEach(b=>b.onclick=async()=>{await sb.from("unidades").delete().eq("id",b.dataset.ub);eqBoxes(c)})}
+async function eqPedidos(){const {data}=await sb.from("pedidos").select("*, clientes(nome,codigo)").order("criado",{ascending:!1}).limit(100);const p=data||[];
+  const n=p.filter(x=>x.estado==="Novo").length;$("eq-n").textContent=n;$("eq-n").hidden=!n;
+  $("e-peds").innerHTML=p.length?p.map(x=>`<div class="row"><span class="tx"><b>${esc(x.tipo)} · ${esc(x.clientes?x.clientes.nome:"")}</b><small>${new Date(x.criado).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}${x.detalhes&&x.detalhes.data?" · para "+dmy(x.detalhes.data):""}${x.detalhes&&x.detalhes.morada?" · "+esc(x.detalhes.morada):""}${x.detalhes&&x.detalhes.texto?"<br>"+esc(x.detalhes.texto):""}</small></span><span class="ac"><select data-pe="${x.id}" aria-label="Estado">${["Novo","Em curso","Concluído"].map(s=>`<option ${s===x.estado?"selected":""}>${s}</option>`).join("")}</select></span></div>`).join(""):'<div class="empty">Sem pedidos.</div>';
+  $("e-peds").querySelectorAll("[data-pe]").forEach(s=>s.onchange=async()=>{await sb.from("pedidos").update({estado:s.value}).eq("id",s.dataset.pe);toast("Estado atualizado");eqPedidos()})}
+</script>
+</body></html>
