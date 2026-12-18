@@ -186,8 +186,55 @@ function tabs(root){root.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=
 tabs($("v-cli"));tabs($("v-eq"));
 async function enviarEmail(dados){try{const r=await fetch("https://formsubmit.co/ajax/"+ENVIO_EMAIL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(dados)});return r.ok}catch{return!1}}
 
+/* ----- MODO DE DEMONSTRAÇÃO: só fora do site alojado (ex.: pré-visualização no Claude). Dados fictícios, nada é guardado. ----- */
+const DEMO=!/github\.io$|acfstorage\.|acfadvision\./i.test(location.hostname);
+function mockSB(){
+  const uid=()=>([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^Math.random()*16>>4).toString(16));
+  const hoje=new Date().toISOString().slice(0,10);
+  const c1=uid(),c2=uid(),U1=uid();
+  const T={
+    clientes:[{id:c1,codigo:"D01",nome:"Cliente Exemplo, Lda",email:"cliente@exemplo.pt",nif:"500000000",telefone:"910000000",user_id:U1,ativo:!0,criado:hoje},
+              {id:c2,codigo:"D02",nome:"Maria Exemplo",email:"maria@exemplo.pt",nif:"200000000",telefone:"920000000",user_id:null,ativo:!0,criado:hoje}],
+    unidades:[{id:uid(),cliente_id:c1,unidade:"B010",descricao:"Box self-storage 15 m²",contrato:"CT900",inicio:"2027-01-01",fim:"2027-12-31",mensalidade:250},
+              {id:uid(),cliente_id:c2,unidade:"B011",descricao:"Box self-storage 15 m²",contrato:"CT901",inicio:"2027-02-01",fim:null,mensalidade:250}],
+    documentos:[{id:uid(),cliente_id:c1,tipo:"Contrato",titulo:"Contrato CT900",data:"2027-01-01",ficheiro:c1+"/demo1.pdf",tamanho:182000,criado_por:"geral@acfadvision.com"},
+                {id:uid(),cliente_id:c1,tipo:"Fatura",titulo:"Fatura FT 2027/1",data:"2027-01-15",ficheiro:c1+"/demo2.pdf",tamanho:96000,criado_por:"geral@acfadvision.com"},
+                {id:uid(),cliente_id:c1,tipo:"Mapa de consumos",titulo:"Consumos janeiro 2027",data:"2027-01-15",ficheiro:c1+"/demo3.pdf",tamanho:64000,criado_por:"geral@acfadvision.com"}],
+    pedidos:[{id:uid(),cliente_id:c1,tipo:"Acesso",detalhes:{nota:"Pedido de exemplo"},estado:"Novo",criado:new Date().toISOString()}]
+  };
+  const FILES={};let SES=null;
+  const q=(tab)=>{let rows=null,op="select",payload=null,filt=[],ord=null,lim=null,one=0,join=!1;
+    const b={select(s){if(op==="select")op="select";if(s&&s.includes("clientes("))join=!0;return b},
+      insert(d){op="insert";payload=d;return b},update(d){op="update";payload=d;return b},delete(){op="delete";return b},
+      eq(k,v){filt.push([k,v]);return b},order(k,o){ord=[k,o&&o.ascending===!1];return b},limit(n){lim=n;return b},
+      maybeSingle(){one=1;return b},single(){one=2;return b},
+      then(res,rej){try{res(run())}catch(e){rej(e)}}};
+    const run=()=>{const t=T[tab];const m=r=>filt.every(([k,v])=>r[k]===v);
+      if(op==="insert"){const arr=(Array.isArray(payload)?payload:[payload]).map(r=>({id:uid(),criado:new Date().toISOString(),estado:tab==="pedidos"?"Novo":undefined,...r}));t.push(...arr);rows=arr}
+      else if(op==="update"){rows=t.filter(m);rows.forEach(r=>Object.assign(r,payload))}
+      else if(op==="delete"){rows=t.filter(m);T[tab]=t.filter(r=>!m(r))}
+      else{rows=t.filter(m);if(SES&&!SES.eq&&tab!=="clientes"){const me=T.clientes.find(c=>c.user_id===SES.user.id);rows=rows.filter(r=>me&&r.cliente_id===me.id)}
+        if(ord)rows=[...rows].sort((a,b)=>(a[ord[0]]>b[ord[0]]?1:-1)*(ord[1]?-1:1));if(lim)rows=rows.slice(0,lim);
+        if(join)rows=rows.map(r=>({...r,clientes:T.clientes.find(c=>c.id===r.cliente_id)||null}))}
+      rows=JSON.parse(JSON.stringify(rows));return {data:one?(rows[0]||null):rows,error:null}};
+    return b};
+  return {
+    from:q,
+    rpc:async(n,a)=>{if(n==="email_autorizado")return {data:/@/.test(a.p_email),error:null};
+      if(n==="e_equipa")return {data:!!(SES&&SES.eq),error:null};
+      if(n==="ligar_conta"){const c=T.clientes.find(c=>c.email===SES.user.email)||T.clientes[0];c.user_id=SES.user.id;return {data:c.id,error:null}}
+      return {data:null,error:null}},
+    auth:{getSession:async()=>({data:{session:SES}}),signInWithOtp:async()=>({error:null}),
+      verifyOtp:async({email})=>{const eq=/^geral@acfadvision\.com$/i.test(email);SES={eq,user:{id:eq?uid():U1,email:eq?email:T.clientes[0].email}};return {data:{session:SES},error:null}},
+      signOut:async()=>{SES=null;return {error:null}}},
+    storage:{from:()=>({upload:async(p,f)=>{FILES[p]=f;return {data:{path:p},error:null}},
+      remove:async(ps)=>{ps.forEach(p=>delete FILES[p]);return {error:null}},
+      createSignedUrl:async(p)=>{const f=FILES[p]||new Blob(["%PDF-1.4\n% Documento de demonstração\n"],{type:"application/pdf"});return {data:{signedUrl:URL.createObjectURL(f)},error:null}}})}
+  };
+}
 let sb=null,SESS=null,CLI=null,EQUIPA=!1;
-if(!SUPA_URL||!SUPA_KEY||!window.supabase){ver("v-off")}
+if(DEMO){sb=mockSB();document.body.insertAdjacentHTML("afterbegin",'<div style="background:#fff4d6;color:#6b4e00;border-bottom:1px solid #f0d58a;padding:8px 16px;font-size:13px;text-align:center">Modo de demonstração: dados fictícios, nada é guardado. Entre com qualquer email e qualquer código de 6 algarismos (geral@acfadvision.com abre o painel da equipa). No site alojado entra-se a sério.</div>');iniciar()}
+else if(!SUPA_URL||!SUPA_KEY||!window.supabase){ver("v-off")}
 else{
   sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:!0,autoRefreshToken:!0}});
   iniciar();
