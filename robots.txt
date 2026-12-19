@@ -1,3 +1,4 @@
 User-agent: *
 Disallow: /area-cliente.html
 Sitemap: https://filipeadvision2026.github.io/acfstorage/sitemap.xml
+Disallow: /acfstorage/gestao-clientes.html

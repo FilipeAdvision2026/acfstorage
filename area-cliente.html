@@ -1,371 +1,241 @@
 <!doctype html>
 <html lang="pt-PT"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Área de cliente · ACF Storage+</title>
-<meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="favicon.png">
-<style>
-@font-face{font-family:Saira;src:url(fonts/saira.woff) format("woff");font-weight:400 700;font-display:swap}
-@font-face{font-family:Archivo;src:url(fonts/archivo.woff) format("woff");font-weight:400 600;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url(fonts/plexmono-500.woff) format("woff");font-weight:500;font-display:swap}
-:root{--brand:#1457a3;--brand-d:#0e3f78;--bg:#f4f7fb;--surface:#fff;--fg:#0f1d31;--muted:#52627a;--line:#d6dfeb;--soft:#e3edf8;--ok:#1f7a4d;--ok-bg:#e2f3ea;--warn:#9a6406;--warn-bg:#fbf0d9;--bad:#b3261e;--bad-bg:#fbe6e4;
---display:"Saira","Archivo",system-ui,sans-serif;--body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1320;--surface:#121d2e;--fg:#e5ecf6;--muted:#9aa9be;--line:#24344b;--soft:#16294a;--brand:#6aa3e8;--brand-d:#9cc3f2;--ok:#5fd09a;--ok-bg:#123526;--warn:#f0bd5c;--warn-bg:#3a2c10;--bad:#ff8a80;--bad-bg:#3b1715;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0b1320;--surface:#121d2e;--fg:#e5ecf6;--muted:#9aa9be;--line:#24344b;--soft:#16294a;--brand:#6aa3e8;--brand-d:#9cc3f2;--ok:#5fd09a;--ok-bg:#123526;--warn:#f0bd5c;--warn-bg:#3a2c10;--bad:#ff8a80;--bad-bg:#3b1715;color-scheme:dark}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
-a{color:var(--brand)}
-header.top{background:#1457a3;color:#fff}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-header.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--display);font-weight:600;font-size:1.1rem}
-.brand svg{width:30px;height:30px}
-header.top .sp{flex:1}
-header.top .who{font-size:.9rem;opacity:.9;text-align:right;line-height:1.25}
-.btn{font:inherit;font-weight:600;border-radius:10px;border:1px solid transparent;padding:10px 16px;cursor:pointer;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:42px}
-.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.6;cursor:default}
-.btn.ghost{background:transparent;color:var(--brand);border-color:var(--line)}
-.btn.sm{padding:6px 12px;min-height:34px;font-size:.88rem}
-.btn.light{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff}
-.btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
-main{flex:1;padding:24px 0 48px}
-h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0}
-h1{font-size:1.7rem}h2{font-size:1.2rem;margin-bottom:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
-.login{max-width:440px;margin:24px auto}
-.login p{color:var(--muted);margin:6px 0 18px}
-label{display:block;font-weight:600;font-size:.9rem;margin:0 0 6px}
-input,select,textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
-.field{margin-bottom:14px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
-@media(max-width:620px){.grid2{grid-template-columns:1fr}}
-.msg{border-radius:10px;padding:10px 12px;font-size:.92rem;margin:12px 0 0}
-.msg.err{background:var(--bad-bg);color:var(--bad)}.msg.ok{background:var(--ok-bg);color:var(--ok)}.msg.info{background:var(--soft);color:var(--fg)}
-.code{font-family:var(--mono);letter-spacing:.4em;font-size:1.4rem;text-align:center}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:18px 0 20px;overflow-x:auto}
-.tabs button{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;color:var(--muted);cursor:pointer;white-space:nowrap}
-.tabs button[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
-.list{display:grid;gap:10px}
-.row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.row .ic{flex:none;width:38px;height:38px;border-radius:10px;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-family:var(--mono);font-size:.7rem;font-weight:500}
-.row .tx{flex:1;min-width:0}.row .tx b{display:block;overflow-wrap:anywhere}.row .tx small{color:var(--muted)}
-.row .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600;background:var(--soft);color:var(--brand)}
-.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
-.empty{color:var(--muted);text-align:center;padding:28px 12px;border:1px dashed var(--line);border-radius:12px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.filters button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
-.filters button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
-table{width:100%;border-collapse:collapse;font-size:.93rem}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tbl{overflow-x:auto}
-.split{display:grid;grid-template-columns:300px 1fr;gap:18px}
-@media(max-width:860px){.split{grid-template-columns:1fr}}
-.cl-list{max-height:560px;overflow:auto;display:grid;gap:6px}
-.cl-list button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:9px 12px;cursor:pointer}
-.cl-list button[aria-current=true]{border-color:var(--brand);background:var(--soft)}
-.cl-list small{display:block;color:var(--muted)}
-.sec{margin-top:22px}
-.note{color:var(--muted);font-size:.88rem}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding:18px 0}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.92rem;z-index:50;max-width:calc(100% - 32px)}
-header .brand img.logo{height:34px;width:auto;display:block}</style>
-</head><body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="index.html" aria-label="ACF Storage+ – voltar ao site"><img class="logo" src="data:image/png;base64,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" alt="ACF Storage+"></a>
-  <span class="sp"></span>
-  <span class="who" id="who" hidden></span>
-  <button class="btn light sm" id="sair" type="button" hidden>Sair</button>
-</div></header>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex"><title>Área de cliente · ACF Storage+</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>:root{--brand:#1457a3;--bg:#f4f7fb;--surface:#fff;--fg:#0f1d31;--muted:#52627a;--line:#d6dfeb;--accent:#1457a3;--accent-soft:#e3edf8;--ok:#1f7a4d;--ok-bg:#e2f3ea;--warn:#9a6406;--warn-bg:#fbf0d9;--display:"Saira","Archivo",system-ui,sans-serif;--body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1320;--surface:#121d2e;--fg:#e5ecf6;--muted:#9aa9be;--line:#24344b;--accent:#6aa3e8;--accent-soft:#16294a;--ok:#5fd09a;--ok-bg:#123526;--warn:#f0bd5c;--warn-bg:#3a2c10;color-scheme:dark}}:root[data-theme=dark]{--bg:#0b1320;--surface:#121d2e;--fg:#e5ecf6;--muted:#9aa9be;--line:#24344b;--accent:#6aa3e8;--accent-soft:#16294a;--ok:#5fd09a;--ok-bg:#123526;--warn:#f0bd5c;--warn-bg:#3a2c10;color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}body:before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}a{color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}button{font:inherit}.btn{font-family:var(--display);font-weight:600;font-size:.95rem;border-radius:8px;padding:10px 16px;border:2px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}.btn.primary{background:var(--brand);color:#fff}.btn.outline{background:var(--surface);border-color:var(--line);color:var(--fg)}.btn.light{background:#fff;color:var(--brand)}.btn.sm{padding:6px 12px;font-size:.85rem}.btn[disabled]{opacity:.5;cursor:not-allowed}.demo{background:var(--warn-bg);color:var(--warn);font-size:.85rem;text-align:center;padding-block:6px}header.top{background:var(--brand);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:9}header.top .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}header.top img{height:30px;width:auto;display:block}.who{display:flex;align-items:center;gap:10px;font-size:.9rem}.who .av{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--brand);font-family:var(--display);font-weight:700;display:grid;place-items:center}.who button{background:none;border:0;color:#dce8f7;cursor:pointer;text-decoration:underline;padding:0}nav.tabs{min-width:0;max-width:100%;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:0}nav.tabs::-webkit-scrollbar{display:none}nav.tabs button{background:none;border:0;color:#dce8f7;font-family:var(--display);font-weight:500;font-size:.95rem;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:#fff}nav.tabs .count{background:#fff;color:var(--brand);border-radius:999px;font-size:.72rem;padding:0 7px;font-weight:700}main{padding-block:28px 64px}.panel{display:grid;gap:20px}.panel h2{font-size:1.5rem;font-weight:600}.sub{color:var(--muted);margin:4px 0 0}.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:820px){.grid3,.grid2{grid-template-columns:1fr}}.k{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.big{font-family:var(--display);font-weight:600;font-size:1.5rem;font-variant-numeric:tabular-nums}.pill{font-size:.75rem;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap;display:inline-block}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.info{background:var(--accent-soft);color:var(--accent)}.unit{display:flex;gap:14px;align-items:center}.unit .code{font-family:var(--mono);font-weight:500;font-size:1.05rem;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:10px 12px;flex:none}.unit b{font-family:var(--display);display:block}.unit span{color:var(--muted);font-size:.9rem}.pin{display:flex;align-items:center;gap:10px;margin-top:6px}.pin output{font-family:var(--mono);font-size:1.4rem;letter-spacing:.3em}.alert{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-bg);border-radius:12px;padding:14px 18px}.alert b{font-family:var(--display)}.filters{display:flex;gap:8px;flex-wrap:wrap}.chipbtn{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:pointer}.chipbtn[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}.doclist{display:grid;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}.doc{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}.doc:first-child{border-top:0}.doc .ic{width:36px;height:40px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-family:var(--mono);font-size:.62rem;font-weight:700;display:grid;place-items:center}.doc b{display:block;font-weight:600;overflow-wrap:anywhere}.doc small{color:var(--muted)}@media(max-width:560px){.doc{grid-template-columns:36px minmax(0,1fr) auto}.doc .pill{grid-column:2;justify-self:start}}.empty{color:var(--muted);padding:18px}.panel[data-panel=inv]{grid-template-columns:minmax(0,1fr)}.invsec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}.invsec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.invsec-h h3{font-family:var(--display);font-size:1.1rem;margin:0}.invsec-h .sub{margin:2px 0 0}.sheet-tbl{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:10px}.sheet-tbl table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:560px}.sheet-tbl th{text-align:left;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg)}.sheet-tbl td{padding:4px 6px;border-bottom:1px solid var(--line)}.sheet-tbl td input{font:inherit;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px;width:100%}.sheet-tbl td input:hover,.sheet-tbl td input:focus{border-color:var(--line);background:var(--bg)}.sheet-tbl td.c{width:36px;text-align:center}.sheet-tbl td.c input{width:auto}.chk{display:flex;gap:10px;align-items:flex-start;font-size:.9rem}.chk input{margin-top:3px;flex:none}.sheet-tbl td.q{width:70px}.sheet-tbl td.v{width:110px}.sheet-tbl td.a{width:44px}.sheet-tbl .rm{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.2rem;width:32px;height:32px;border-radius:6px}.sheet-tbl .rm:hover{color:var(--bad,#b3261e);background:var(--bg)}.ss-add{display:grid;grid-template-columns:90px minmax(0,1.3fr) 70px minmax(0,2fr) 90px auto;gap:8px}.sheet-tbl td.e{width:96px}.sheet-tbl td.e input{font-family:var(--mono)}.ss-add input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}@media(max-width:640px){.ss-add{grid-template-columns:90px 1fr 70px}.ss-add input:nth-child(4){grid-column:1/-1}.ss-add input:nth-child(5){grid-column:1/3}}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.search{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;max-width:420px}.boxes{display:grid;gap:14px}.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}.box-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}.box-h .sz{width:40px;height:40px;border-radius:8px;background:var(--brand);color:#fff;font-family:var(--display);font-weight:700;font-size:1.2rem;display:grid;place-items:center;flex:none}.box-h .t{display:flex;gap:12px;align-items:center;min-width:0}.box-h b{font-family:var(--display);display:block}.box-h small{color:var(--muted)}.items{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.items li{display:grid;grid-template-columns:auto 52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}.items li:first-child{border-top:0}.items li.hide{display:none}.items input{width:18px;height:18px}.thumb{width:52px;height:40px;border-radius:6px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}.thumb svg{width:22px;height:22px}.items .nm{overflow-wrap:anywhere}.items .nm small{display:block;color:var(--muted)}.selbar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--brand);color:#fff;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 8px 24px #0000002e}.modal{position:fixed;inset:0;background:#0a12208c;display:grid;place-items:center;z-index:30;padding:16px}.sheet{background:var(--surface);border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:22px;display:grid;gap:14px}.sheet h3{font-size:1.25rem}.sheet .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.field{display:grid;gap:6px}.field label{font-weight:600;font-size:.9rem}.field input,.field select,.field textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}.preview{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--bg);display:grid;gap:8px;font-size:.9rem}.preview .ph{height:10px;border-radius:4px;background:var(--line)}.ctview{max-height:min(60vh,520px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;color:#0f1d31;padding:16px 18px;font-size:.86rem;line-height:1.55}.ctview h4{font-size:1.05rem;margin:0 0 4px}.ctview h5{color:#1457a3;margin:12px 0 4px}.ctview p{margin:0 0 6px}.ctview table{border-collapse:collapse;width:100%}.ctview th,.ctview td{border:1px solid #d6dfeb;padding:4px 8px;text-align:left}.ctview th{background:#e3edf8}.ctview .ct-brand{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #1457a3;padding-bottom:6px;margin-bottom:8px;flex-wrap:wrap}.ctview .ct-brand span{font-family:var(--mono);font-size:.75rem;color:#52627a}.ctview .sig{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}.ctview .sig div{border-top:1.5px solid #0f1d31;padding-top:6px}.ctview .sig img{height:60px;display:block;margin-bottom:4px;max-width:100%}.ctview .sig small{display:block;color:#52627a}.sheet:has(.ctview){max-width:820px}.toast{position:fixed;left:50%;transform:translate(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:.92rem;z-index:40}.login{min-height:100%;display:grid;place-items:center;padding-block:48px}.login .card{max-width:420px;width:100%;display:grid;gap:14px;padding:28px}.login img{height:34px;width:auto;justify-self:start}.login-hero{background:var(--brand);border-radius:10px;padding:16px;display:flex}</style></head>
+<body>
 
-<main><div class="wrap">
 
-  <!-- Indisponível (sem configuração) -->
-  <section id="v-off" hidden class="card login">
-    <h1>Área de cliente</h1>
-    <p>A Área de cliente está a ser preparada. Para pedir documentos ou fazer um pedido, contacte-nos por <a href="mailto:geral@acfadvision.com">email</a> ou WhatsApp (+351 910 962 551).</p>
+<!-- ENTRADA -->
+<section class="login wrap" id="v-login">
+  <form class="card" id="login-form" novalidate>
+    <div class="login-hero"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAABRCAMAAADIOcw2AAAAYFBMVEUAAAD///////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw2ciRAAAAIHRSTlMA/QUtb0vPrI8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFIr3OEAAAeISURBVHja7Z3rmqMgDIYxHO//ilcIh4RTtVo7Txf+7IyC1ZeYfIR0VohJg72Ff7Uzm3Ea6MHV7mkZslR2S82qBftuyg3kAlsC6bPaRVP2kA3B6whyQ2Av2lf8hfROmUDW0Ni3WZZ91SkzyCQExpOWnQywl2G/AbniSJ3Jq5lYsM/Li52fysZatda3LNhHOIuZ+x1MDY7hjjyNWUhHpCt5MbTkjmX3x67Wa9owlWyMNaearcarZdP9tt3d5CK9QC/QC/QCvUAv0Av0Ar1AL9D3goZBOqSbUBGjBel87AI9wX8xV3PyzM+DBgFub9ASkcqxFi4C1cFyZjZW/1HX9Sho0KEHVKxkszOpvZWD6Vyec9zH1p1ysuWPOZGQTrb3tLBrMLXoQNTVrBqaRsIAtGFOGIQeTPR+5oP5rXdCQTCSu5qcgs5IgXTZbzlkWHVpUvsOCNpJ3ZypL2hph/jxIFQ1oXdyftOi75p5tK8ZaOXzsPvMEnsA4cItNI+CoNXsIfEN0b0O/tSnQO/Pae1paP4p4a72ArQnp3fYtnTZcW7hQLupgKAn4g0NWomeMPSDPwQa38FDF6f3+1wwRC4gme/Ag7Inj6NFw4s3aCCt98s6PjX9+Sobz2nvdCTJy9H9PbLl7EEN/yRoF2yX4Ru7myOgvSuCfg/tjW7sWPmrAQcEfvmRfWqtoNhvymtZeBh09rkuaIfPgd4P7GHR5iCZnYnO6krJtCu9H/X7nBJP+dBAIisI5uPSePpKlrE21BmxmQHa8znQwYNDJU2ugda13uvoRZyJWnC7FAj0ZvZl1JbkUIBTdpt1uU82Phnq/o8dqXx8gG9YtI1Rz5BQchn0JhtfWglz1Ioy7j37FhgW0IVVDTp/Phtf9Dw+DL2sYu/AN0DjixRWfIrY4TXQqFiqBYR/yRW6DqV1KDRGIEbHkCVdQhI+3vpT0rfgOhQ6DqWVSTZajVdJdURtmi7L12tfA63QutA4tLgOOj6nLZWtpK+jGjx9Cj0b4kRcWrrBS2hZN0nDIT4KsDVAHee/BNpGAc18x0vQM/GU39xUIC9KftVReRdmxBEhJrNL0VTGV2oth5NmPB6PgrX0V/kRsZly9inQ0Y7RPFSJxq8ter5GKyEqVgtCsXVHjMuFOWM+R2bQAwGMpHQGDUDvLHhBzZWe/5U+SrDoZ3U0oct8xyvQVpWmu25a0WpLleevA1oMQNvxVsI50AJB788am/dK8ceHQOM920TBkp/noJlQG+R39viVC9Ms9xWHQBsYLZsFA10s19+ZzKBZCiKA7qQdnwJdPEey7pzOvAS6fN0mlnbbN0A3Mwcytgw6Lo24725G/wXQjoYNmRXnS9ehs+NQ+lV2WNqsx94F7X2RbXYacEDWJp6/n1C8eeLcXATttWF0HfEnLTbuB681N4a2sdyDzZL/UjCsd32zf3oXdGe3IU6cCvEW28ZCaf3ajYPh5xP/uPw2ZS/GpI6X5N044r4JOupFmzcgc9TGSzf4B6AH8u7z+ei4h8WbOwT6TE45pVPeBx1w6iYYVkiNIwEmLipj03KS6/j4DgvUGYSS7bkXdLPCOG3Rhu8kpGCIJyJMAEEkk5lkCJ4HHQyFzrzKYeYPgY7HG72MPxmoFWAj7+qcyy2g28uPQYeUDD8Uw9aVHZaXrgPeA036UdBbs1dQLVi+btFxb4/PjON5mTtAA2CyaGTRdPPpmEXLkr5TRXQ4FzcOQgczitJt4v8d0B4VURF6FthQREvRFGSo4P4MXQs0m7PTe6sHSRZj81XzLhrLFkEPdFxbx2FEl/ME/2ZleR2Hu4agnIKq3OBspWAtd6aBDVlCuxrJg4yGGyxab0U1shVGkybNmcRadViyIke2eiCYA+mQSJUn6jrO1yUKdxR0sd6ulccrGVbzJFNJ2Dzx79gow7ZEygpDJn2cZIO2TAmbyslFwea/GKhi8khi3htI5t9A3rgputspvm3Iyw38vUm+xNO3gu4sGKnvALcNa+/moNucQqm8KzeYUTUqvrMyVHxn0aAnsdWeuhya+ig0Jose3vAdoG3K9dSOIT2tdOYO0IbWmvp6IvKS80pKo4gSttwlGgJhv3VdYiSw0o64F8bv3cxBty7I3gfap9YkzI5C+IU2PCG746hh8UEgeMCNV41Z8FLfq3JdAIQudbEC9sMKQJkcBC8YdMVK+L3D1Ee3BZ23gj4izG6q1jr825EKRibzBqAP3/sToPsypq7MakXPS/nzSiuNa8Im98ZFJsDUdYxrzW4AXVYcBDRcseg/3uL2EM/wn33QNy1aNDpa/DBo3CvnmRp7shj9NOhQHZxUa+lvFfws6G6a9+xzngXd+yZEkmS/CxrXKPUS/MOg9QC0+l3QuMBXdVLpS6D1L4NupYm4CTRAP0H2/1r0xa/nji0auhP534K+2pZFfxf0ZkLeBaq/GeaWRd8NOqz2hBtEvAX6TtBSLNDPWPQCvUAv0Av0Ar1AL9AL9AK9QC/QY9Dxj0o1C5ZOaYse9C2XWaCHoPU9Fq1f/U2l/x60xW/5tN99UO3/4DTqW04t0EPQ62+TLtA/1NTNnN36P2+67R+KBEwmq7VjOgAAAABJRU5ErkJggg==" alt="ACF Storage+"></div>
+    <h1 style="font-size:1.5rem">Área de cliente</h1>
+    <p class="sub" style="margin:0">Contratos, faturas, acessos e o inventário das suas boxes, num só sítio.</p>
+    <p class="sub" style="margin:0;font-size:.85rem">Com o pagamento da reserva, recebe por email os seus acessos ao armazém e à Área de cliente.</p>
+    <div class="field"><label for="l-mail">Email</label><input id="l-mail" type="email" autocomplete="email" ></div>
+    <div class="field" id="w-code" hidden><label for="l-code">Código enviado para o seu email</label><input id="l-code" inputmode="numeric" maxlength="6" placeholder="6 dígitos" autocomplete="one-time-code"></div>
+    <button class="btn primary" type="submit" id="l-btn">Enviar código de acesso</button>
+    <p class="sub" style="margin:0;font-size:.85rem">Sem palavra-passe: enviamos um código de 6 algarismos para o email do contrato.</p>
+    <p class="sub" id="l-msg" role="status" style="margin:0;font-size:.85rem;border-radius:6px;padding:6px 10px" hidden></p><button class="btn outline sm" type="button" id="l-outra" hidden>Usar outro email</button>
+    <a href="./" style="font-size:.9rem">← Voltar ao site</a><a href="gestao-clientes.html" style="font-size:.8rem;color:var(--muted)">Equipa ACF Storage+</a>
+  </form>
+</section>
+
+<!-- PORTAL -->
+<div id="v-app" hidden>
+<header class="top">
+  <div class="wrap bar">
+    <a href="./" aria-label="Site ACF Storage+"><img src="data:image/png;base64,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" alt="ACF Storage+"></a>
+    <div class="who"><span class="av" id="av">CE</span><span id="who-name"></span><button type="button" id="logout">Sair</button></div>
+  </div>
+  <div class="wrap" style="min-width:0;overflow:hidden"><nav class="tabs" role="tablist" aria-label="Área de cliente">
+    <button role="tab" data-tab="resumo" aria-selected="true">Resumo</button>
+    <button role="tab" data-tab="docs" aria-selected="false">Documentos</button>
+    <button role="tab" data-tab="inv" aria-selected="false">Inventário <span class="count" id="inv-count"></span></button>
+    <button role="tab" data-tab="pag" aria-selected="false">Pagamentos <span class="count" id="pag-count"></span></button>
+    <button role="tab" data-tab="ajuda" aria-selected="false">Pedidos</button>
+  </nav></div>
+</header>
+<main class="wrap">
+  <!-- Resumo -->
+  <section class="panel" data-panel="resumo">
+    <div><h2 id="hello"></h2><p class="sub">Contrato <span id="ct-n"></span> · em vigor desde <span id="ct-ini"></span></p></div>
+    <div class="alert" id="due-alert"></div>
+    <div class="grid3">
+      <div class="card"><span class="k">Mensalidade</span><div class="big" id="mens"></div><span class="sub" style="font-size:.85rem">+ IVA · <span id="mens-sub">pagamento no dia 8</span></span></div>
+      <div class="card" id="pin-card"><span class="k">Acesso às instalações</span>
+        <div class="pin"><output id="pin">••••</output><button class="btn outline sm" type="button" id="pin-btn">Mostrar</button></div>
+        <span class="sub" style="font-size:.85rem" id="horario">6:00–00:00, todos os dias</span></div>
+      <div class="card"><span class="k">Renovação</span><div class="big" id="renov"></div><span class="sub" style="font-size:.85rem"><span id="renov-sub">renova mês a mês · aviso de 30 dias</span></span></div>
+    </div>
+    <div class="card" style="display:grid;gap:14px"><span class="k">As suas unidades e serviços</span><div id="units" style="display:grid;gap:12px"></div></div>
   </section>
 
-  <!-- Entrar -->
-  <section id="v-login" hidden class="card login">
-    <h1>Área de cliente</h1>
-    <p>Entre com o email que nos deu no contrato. Enviamos um código de 6 algarismos para esse email; não precisa de palavra-passe.</p>
-    <form id="f-mail" novalidate>
-      <div class="field"><label for="l-mail">Email</label><input id="l-mail" type="email" autocomplete="email" required inputmode="email" placeholder="nome@exemplo.pt"></div>
-      <button class="btn" type="submit" id="b-mail" style="width:100%">Enviar código</button>
-    </form>
-    <form id="f-code" novalidate hidden>
-      <div class="field"><label for="l-code">Código recebido por email</label><input id="l-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••"></div>
-      <button class="btn" type="submit" id="b-code" style="width:100%">Entrar</button>
-      <p class="note" style="margin:12px 0 0">Também pode carregar no link do email. Não chegou? Veja o spam ou <a href="#" id="l-outra">use outro email</a>.</p>
-    </form>
-    <div id="l-msg" class="msg" hidden role="status"></div>
+  <!-- Documentos -->
+  <section class="panel" data-panel="docs" hidden>
+    <div><h2>Documentos</h2><p class="sub">Tudo o que assinou e recebeu de nós. Cada documento é também enviado para o seu email.</p></div>
+    <div class="filters" id="doc-filters"></div>
+    <div class="doclist" id="doclist"></div>
   </section>
 
-  <!-- Cliente -->
-  <section id="v-cli" hidden>
-    <h1 id="c-ola">Olá</h1>
-    <p class="note" id="c-sub" style="margin:4px 0 0"></p>
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="docs">Documentos</button>
-      <button role="tab" aria-selected="false" data-tab="boxes">As minhas boxes</button>
-      <button role="tab" aria-selected="false" data-tab="pedidos">Pedidos</button>
+  <!-- Inventário -->
+  <section class="panel" data-panel="inv" hidden>
+    <div><h2>Inventário</h2><p class="sub">O que tem guardado connosco, box a box.</p></div>
+    <div class="invsec" id="ss-sec">
+      <div class="invsec-h"><div><h3 id="ss-title">Box · self-storage</h3><div class="field" id="ss-pick-w" hidden style="max-width:240px;margin:6px 0"><label for="ss-pick">Box</label><select id="ss-pick"></select></div><p class="sub">Folha preenchida por si. Cole em cada item uma das etiquetas numeradas que lhe entregámos e registe aqui o número: quando pedir uma devolução, sabemos exatamente que itens levar. Como não temos acesso ao que guarda, esta folha é uma declaração sua e da sua inteira responsabilidade: a ACF Storage+ não a verifica e não responde pelos bens nela indicados. Mesmo que a ACF Storage+ tenha feito o levantamento inicial, é só um registo do que estava na box nesse dia: como tem acesso diário à box e não controlamos as entradas e saídas de artigos, cabe a si manter a folha atualizada. Sugerimos uma fotografia de cada item com a etiqueta visível.</p></div><span class="pill info">Preenchido pelo cliente</span></div>
+      <div class="sheet-tbl"><table><thead><tr><th><span class="sr">Selecionar</span></th><th>Etiqueta</th><th>Item</th><th>Qtd.</th><th>Descrição / localização na box</th><th>Valor estimado</th><th><span class="sr">Ações</span></th></tr></thead><tbody id="ss-body"></tbody></table></div>
+      <form class="ss-add" id="ss-add"><input id="ss-e" placeholder="Etiqueta" aria-label="N.º da etiqueta" inputmode="numeric"><input id="ss-n" placeholder="Item, ex.: frigorífico" aria-label="Item" required><input id="ss-q" type="number" min="1" value="1" aria-label="Quantidade"><input id="ss-d" placeholder="Descrição ou onde está na box" aria-label="Descrição"><input id="ss-v" type="number" min="0" step="1" placeholder="€" aria-label="Valor estimado em euros"><button class="btn primary sm" type="submit">Adicionar</button></form>
+      <p class="sub" id="ss-tot" style="margin:0;font-size:.85rem"></p>
+      <div class="selbar" id="ss-bar" hidden><span id="ss-seln"></span><button class="btn light sm" type="button" id="ss-auth">Autorizar a ACF a recolher</button></div>
+      <p class="sub" style="margin:0;font-size:.85rem">Não pode vir à box? Selecione os itens e autorize a ACF Storage+ a entrar na sua box para os retirar e devolver.</p>
     </div>
-    <div data-pane="docs">
-      <div class="filters" id="c-filt"></div>
-      <div class="list" id="c-docs"></div>
-    </div>
-    <div data-pane="boxes" hidden>
-      <div class="tbl card" style="padding:4px 12px"><table><thead><tr><th>Box</th><th>Descrição</th><th>Contrato</th><th>Período</th><th class="num">Mensalidade</th></tr></thead><tbody id="c-boxes"></tbody></table></div>
-      <p class="note" style="margin-top:10px">Os códigos de acesso às fechaduras são enviados à parte, por segurança.</p>
-    </div>
-    <div data-pane="pedidos" hidden>
-      <div class="card">
-        <h2>Fazer um pedido</h2>
-        <form id="f-ped" novalidate>
-          <div class="grid2">
-            <div class="field"><label for="p-tipo">Tipo de pedido</label><select id="p-tipo">
-              <option>Devolução de bens</option><option>Recolha de bens</option><option>Novo código de acesso</option><option>Segunda via de documento</option><option>Alteração de dados</option><option>Terminar contrato</option><option>Outro</option></select></div>
-            <div class="field"><label for="p-data">Data pretendida (opcional)</label><input id="p-data" type="date"></div>
-          </div>
-          <div class="field" id="w-mor"><label for="p-mor">Morada (se houver transporte)</label><input id="p-mor" autocomplete="street-address" placeholder="Rua, n.º, código postal, localidade"></div>
-          <div class="field"><label for="p-txt">Detalhes</label><textarea id="p-txt" rows="4" placeholder="Diga-nos o que precisa"></textarea></div>
-          <button class="btn" type="submit" id="b-ped">Enviar pedido</button>
-          <div id="p-msg" class="msg" hidden role="status"></div>
-        </form>
-      </div>
-      <div class="sec"><h2>Os meus pedidos</h2><div class="list" id="c-peds"></div></div>
+    <div id="vs-sec"><div class="invsec-h" style="margin-top:6px"><div><h3>Valet Storage</h3><p class="sub">Inventário feito pela ACF Storage+ na recolha · atualizado em <span id="inv-date"></span>. Selecione itens ou boxes para pedir a devolução.</p></div><span class="pill ok">Preenchido pela ACF Storage+</span></div>
+    <input class="search" id="inv-q" type="search" placeholder="Procurar um item, ex.: bicicleta, livros…" aria-label="Procurar no inventário">
+    <div class="boxes" id="boxes"></div>
+    <div class="selbar" id="selbar" hidden><span id="sel-n"></span><button class="btn light sm" type="button" id="ask-return">Pedir devolução</button></div></div><p class="sub" id="inv-vazio" hidden>Ainda não tem inventário registado.</p>
+  </section>
+
+  <!-- Pagamentos -->
+  <section class="panel" data-panel="pag" hidden>
+    <div><h2>Pagamentos</h2><p class="sub">Faturas por pagar e o seu método de pagamento.</p></div>
+    <div id="pend" style="display:grid;gap:12px"></div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><span class="k">Método de pagamento</span><div style="font-family:var(--display);font-weight:600;margin-top:4px" id="metodo">—</div></div>
+      <button class="btn outline sm" type="button" data-req="Alterar método de pagamento">Alterar</button>
     </div>
   </section>
 
-  <!-- Equipa -->
-  <section id="v-eq" hidden>
-    <h1>Gestão da Área de cliente</h1>
-    <p class="note" style="margin:4px 0 0">Crie os clientes, associe as boxes e carregue os documentos. O cliente entra com o email registado aqui.</p>
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="eq-cli">Clientes</button>
-      <button role="tab" aria-selected="false" data-tab="eq-ped">Pedidos <span class="pill" id="eq-n" hidden></span></button>
+  <!-- Pedidos -->
+  <section class="panel" data-panel="ajuda" hidden>
+    <div><h2>Pedidos</h2><p class="sub">Fale connosco sem telefonar. Respondemos por email.</p></div>
+    <div class="grid2">
+      <button class="card reqcard" type="button" data-req="Autorizar outra pessoa a entrar"><b>Autorizar outra pessoa</b><span>Dar acesso a um familiar ou colaborador</span></button>
+      <button class="card reqcard" type="button" id="req-auth"><b>Autorizar a ACF a recolher</b><span>Entramos na sua box e devolvemos os itens que escolher</span></button>
+      <button class="card reqcard" type="button" data-req="Mais boxes Valet Storage"><b>Mais boxes Valet Storage</b><span>Entregamos boxes S, M ou L vazias</span></button>
+      <button class="card reqcard" type="button" data-req="Transporte e mudanças"><b>Transporte e mudanças</b><span>2 técnicos · 35 €/h + IVA</span></button>
+      <button class="card reqcard" type="button" data-req="Terminar contrato"><b>Terminar contrato</b><span>Aviso com 30 dias de antecedência</span></button>
+      <button class="card reqcard" type="button" data-req="Reportar um problema"><b>Reportar um problema</b><span>Dano, fuga, porta ou acesso</span></button>
+      <button class="card reqcard" type="button" data-req="Outro assunto"><b>Outro assunto</b><span>Qualquer outra questão</span></button>
     </div>
-    <div data-pane="eq-cli">
-      <div class="split">
-        <div>
-          <div class="field"><input id="e-q" type="search" placeholder="Procurar cliente" aria-label="Procurar cliente"></div>
-          <button class="btn ghost" type="button" id="e-novo" style="width:100%;margin-bottom:10px">+ Novo cliente</button>
-          <div class="cl-list" id="e-lista"></div>
-        </div>
-        <div id="e-det"><div class="empty">Escolha um cliente ou crie um novo.</div></div>
-      </div>
-    </div>
-    <div data-pane="eq-ped" hidden><div class="list" id="e-peds"></div></div>
+    <div class="card" style="display:grid;gap:10px"><span class="k">Pedidos recentes</span><div id="hist"></div></div>
   </section>
+</main>
+</div>
 
-</div></main>
-<footer><div class="wrap"><span>© ACF Storage+ · Alfredo Cortegaça &amp; Filhos Advision, Lda.</span><span><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · <a href="index.html">Voltar ao site</a></span></div></footer>
-<div class="toast" id="toast" hidden role="status"></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
-/* ===== Configuração (Supabase: Settings › API) ===== */
-const SUPA_URL = "https://jubsaydhmadgerfssagb.supabase.co";      // ex.: https://xxxx.supabase.co
-const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1YnNheWRobWFkZ2VyZnNzYWdiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODY3NjEsImV4cCI6MjExMTg2Mjc2MX0.kCYAVE1mfl2GXKls9aJ5kijULWPQG5zrmbuMim1EkMY";      // anon public key
-const ENVIO_EMAIL = "geral@acfadvision.com";
-/* ================================================== */
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const eur=v=>v==null?"—":Number(v).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-const dmy=d=>d?new Date(d+(String(d).length===10?"T12:00":"")).toLocaleDateString("pt-PT"):"—";
-const TIPOS=["Contrato","Fatura","Mapa de consumos","Inventário","Recibo","Outro"];
-function toast(t){const e=$("toast");e.textContent=t;e.hidden=!1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=!0,3500)}
-function msg(id,t,k="info"){const e=$(id);if(!t){e.hidden=!0;return}e.textContent=t;e.className="msg "+k;e.hidden=!1}
-function ver(v){["v-off","v-login","v-cli","v-eq"].forEach(x=>$(x).hidden=x!==v)}
-function tabs(root){root.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{root.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute("aria-selected",x===b));root.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)})}
-tabs($("v-cli"));tabs($("v-eq"));
-async function enviarEmail(dados){try{const r=await fetch("https://formsubmit.co/ajax/"+ENVIO_EMAIL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(dados)});return r.ok}catch{return!1}}
+<script src="demo.js"></script>
+<script>let CLIENTE={nome:"",ini:"",contrato:"—",desde:null,pin:"",mensal:0,renova:null,unidades:[]},DOCS=[],INV={atualizado:null,boxes:[]},HIST=[],SSBOX="",SSBOXES=[];let CONTRATOS=[];try{CONTRATOS=JSON.parse(localStorage.getItem("acf_contratos")||"[]")}catch{}CONTRATOS=CONTRATOS.filter(e=>e.pago!==!1),CONTRATOS.forEach(e=>DOCS.unshift({cat:"Contrato",t:`Contrato ${e.id} \xB7 assinado`,d:e.data.slice(0,10),s:"Assinado",cls:"ok",ext:"PDF",ct:e}));const $=e=>document.getElementById(e),eur=e=>e.toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" \u20AC",dt=e=>!e?"—":new Date(String(e).slice(0,10)+"T12:00").toLocaleDateString("pt-PT",{day:"2-digit",month:"short",year:"numeric"});function toast(e){const t=$("toast");t.textContent=e,t.hidden=!1,clearTimeout(toast._t),toast._t=setTimeout(()=>t.hidden=!0,2600)}function esc(e){const t=document.createElement("div");return t.textContent=e,t.innerHTML}$("logout").addEventListener("click",async()=>{try{await sb.auth.signOut()}catch{}location.reload()}),document.querySelectorAll("nav.tabs button").forEach(e=>e.addEventListener("click",()=>go(e.dataset.tab)));function go(e){document.querySelectorAll("nav.tabs button").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===e)),document.querySelectorAll("[data-panel]").forEach(t=>t.hidden=t.dataset.panel!==e),window.scrollTo({top:0})}function openModal(e){$("sheet").innerHTML=e,$("modal").hidden=!1;const t=$("sheet").querySelector("input,select,textarea,button");t&&t.focus()}function closeModal(){$("modal").hidden=!0}$("modal").addEventListener("click",e=>{(e.target.id==="modal"||e.target.dataset.close!==void 0)&&closeModal()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&closeModal()});function start(){const e=CLIENTE;$("who-name").textContent=e.nome,$("av").textContent=e.ini,$("hello").textContent="Ol\xE1, "+e.nome.split(" ")[0],$("ct-n").textContent=e.contrato,$("ct-ini").textContent=dt(e.desde),$("mens").textContent=eur(e.mensal),$("renov").textContent=dt(e.renova),$("units").innerHTML=e.unidades.map(a=>`<div class="unit"><span class="code">${a.code}</span><div><b>${a.t}</b><span>${a.d} \xB7 ${eur(a.p)}/m\xEAs</span></div></div>`).join("");const t=DOCS.filter(a=>a.s==="Por pagar");$("due-alert").hidden=!t.length,t.length&&($("due-alert").innerHTML=`<div><b>${t[0].t}</b> \xB7 ${eur(t[0].v)} \xB7 vence a 8 de ${new Date(t[0].d+"T12:00").toLocaleDateString("pt-PT",{month:"long"})}</div><button class="btn primary sm" type="button" onclick="go('pag')">Ver pagamento</button>`),$("pag-count").textContent=t.length||"",$("pag-count").hidden=!t.length,renderDocs("Todos"),renderInv(),renderPag(),renderHist()}$("pin-btn").addEventListener("click",()=>{const e=$("pin"),t=$("pin-btn"),a=e.textContent.includes("\u2022");e.textContent=a?CLIENTE.pin:"\u2022\u2022\u2022\u2022",t.textContent=a?"Esconder":"Mostrar"});function assinaturaPrestadorSVG(){return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 80" width="260" height="80"><path d="M10 55 C 30 20, 45 70, 60 40 S 85 25, 95 50 S 120 60, 130 35 C 140 20, 150 55, 165 45 S 200 30, 215 48 S 240 52, 250 38" fill="none" stroke="#1457a3" stroke-width="2.4" stroke-linecap="round"/><text x="10" y="76" font-family="Arial" font-size="10" fill="#52627a">ACF Storage+</text></svg>'}function docContrato(e){const t=new Date(e.data).toLocaleString("pt-PT"),a="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(assinaturaPrestadorSVG());return`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><title>Contrato ${e.id} \xB7 ACF Storage+</title>
+<style>@page{size:A4;margin:18mm}body{font-family:Archivo,Arial,sans-serif;color:#0f1d31;font-size:12.5px;line-height:1.55;max-width:760px;margin:24px auto;padding:0 16px}.hd{background:#1457a3;color:#fff;padding:14px 18px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;gap:12px}.hd b{font-size:16px}.hd span{font-family:monospace;font-size:12px}h4{font-size:16px;margin:16px 0 4px}h5{color:#1457a3;font-size:13px;margin:14px 0 4px}p{margin:0 0 6px}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #d6dfeb;padding:5px 8px;text-align:left}th{background:#e3edf8}.ct-brand{display:none}.sig{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;page-break-inside:avoid}.sig div{border-top:1.5px solid #0f1d31;padding-top:6px}.sig img{height:70px;display:block;margin:0 0 6px}.sig small{color:#52627a;display:block}.ft{margin-top:24px;border-top:2px solid #1457a3;padding-top:8px;color:#52627a;font-size:11px}</style></head><body>
+<div class="hd"><b>ACF Storage+</b><span>Contrato n.\xBA ${e.id}</span></div>
+${e.html}
+<div class="sig">
+  <div><img src="${a}" alt="Assinatura do Prestador"><b>O Prestador</b><small>${e.assinaturaPrestador.nome}</small><small>Assinado eletronicamente em ${t}</small></div>
+  <div><img src="${e.assinaturaCliente}" alt="Assinatura do Cliente"><b>O Cliente</b><small>${e.cliente.replace(/[<>&]/g,"")}</small><small>Assinado eletronicamente em ${t}</small></div>
+</div>
+<p class="ft">ACF Storage+ \xB7 Rua das Ind\xFAstrias 10, Casal do Marco, Seixal \xB7 +351 910 962 551 \xB7 +351 961 915 282 \xB7 geral@acfadvision.com</p>
+</body></html>`}function vistaContrato(e){const t=new Date(e.data).toLocaleString("pt-PT"),a="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(assinaturaPrestadorSVG());return e.html+`<div class="sig"><div><img src="${a}" alt="Assinatura do Prestador"><b>O Prestador</b><small>${e.assinaturaPrestador.nome}</small><small>${t}</small></div><div><img src="${e.assinaturaCliente}" alt="Assinatura do Cliente"><b>O Cliente</b><small>${e.cliente.replace(/[<>&]/g,"")}</small><small>${t}</small></div></div>`}async function descarregar(e){const t=docContrato(e),a=`Contrato_${e.id}_ACF_Storage.html`;try{if(window.claude?.use){const o=await window.claude.use("downloads");if(o){await o.save({filename:a,data:new Blob(["\uFEFF"+t],{type:"text/html;charset=utf-8"})});return}}}catch{}try{const o=document.createElement("a");o.href=URL.createObjectURL(new Blob(["\uFEFF"+t],{type:"text/html;charset=utf-8"})),o.download=a,document.body.appendChild(o),o.click(),o.remove(),toast("Contrato descarregado")}catch{toast("N\xE3o foi poss\xEDvel descarregar neste navegador")}}function renderDocs(e){const t=["Todos",...new Set(DOCS.map(o=>o.cat))];$("doc-filters").innerHTML=t.map(o=>`<button class="chipbtn" type="button" aria-pressed="${o===e}" data-f="${o}">${o}</button>`).join(""),$("doc-filters").querySelectorAll("button").forEach(o=>o.onclick=()=>renderDocs(o.dataset.f));const a=DOCS.filter(o=>e==="Todos"||o.cat===e).sort((o,n)=>(n.ct?1:0)-(o.ct?1:0)||n.d.localeCompare(o.d));$("doclist").innerHTML=a.length?a.map((o,n)=>`<div class="doc"><span class="ic">${o.ext}</span><div><b>${o.t}</b><small>${o.cat} \xB7 ${dt(o.d)}${o.v?" \xB7 "+eur(o.v):""}</small></div><span class="pill ${o.cls}">${o.s}</span><button class="btn outline sm" type="button" data-doc="${DOCS.indexOf(o)}">${o.ct?"Abrir e descarregar":"Abrir"}</button></div>`).join(""):'<p class="empty">Sem documentos nesta categoria.</p>',$("doclist").querySelectorAll("[data-doc]").forEach(o=>o.onclick=()=>{const n=DOCS[o.dataset.doc];if(n.f){abrirFicheiro(n.f);return}if(n.ct){openModal(`<h3 id="m-title">${n.t}</h3><p class="sub" style="margin:0">Assinado por ${esc(n.ct.cliente)} e pela ACF Storage+ \xB7 ${new Date(n.ct.data).toLocaleString("pt-PT")}</p>
+        <div class="ctview" tabindex="0">${vistaContrato(n.ct)}</div>
+        <div class="row"><button class="btn outline" type="button" data-close>Fechar</button><button class="btn primary" type="button" id="ct-dl">Descarregar contrato</button></div>`),$("ct-dl").onclick=()=>descarregar(n.ct);return}openModal(`<h3 id="m-title">${n.t}</h3><p class="sub" style="margin:0">${n.cat} \xB7 ${dt(n.d)}</p>
+      <div class="preview"><b>ACF Storage+</b><div class="ph" style="width:70%"></div><div class="ph"></div><div class="ph" style="width:85%"></div><div class="ph" style="width:60%"></div>${n.v?`<div style="text-align:right;font-family:var(--display);font-weight:600">Total ${eur(n.v)}</div>`:""}</div>
+      <p class="sub" style="margin:0;font-size:.85rem">No portal real, o documento abre aqui e pode ser descarregado em PDF.</p>
+      <div class="row"><button class="btn outline" type="button" data-close>Fechar</button><button class="btn primary" type="button" data-close onclick="toast('Download dispon\xEDvel no portal real')">Descarregar PDF</button></div>`)})}let SS=[];function guardarSS(){gravarSS();clearTimeout(guardarSS._t),guardarSS._t=setTimeout(()=>enviarPedido("Folha de inventário atualizada",{Box:SSBOX,Itens:String(SS.length),Lista:SS.map(e=>`${e[0]?"#"+e[0]+" ":""}${e[1]||""}${Number(e[2])>1?" × "+e[2]:""}`).join(`
+`)}),3e4)}function renderSS(){$("ss-body").innerHTML=SS.length?SS.map((e,t)=>`<tr><td class="c"><input type="checkbox" data-sel="${t}" aria-label="Selecionar ${esc(e[1])}"></td><td class="e"><input value="${esc(e[0])}" data-i="${t}" data-k="0" aria-label="N.\xBA da etiqueta" inputmode="numeric"></td><td><input value="${esc(e[1])}" data-i="${t}" data-k="1" aria-label="Item"></td><td class="q"><input type="number" min="1" value="${esc(e[2])}" data-i="${t}" data-k="2" aria-label="Quantidade"></td><td><input value="${esc(e[3])}" data-i="${t}" data-k="3" aria-label="Descri\xE7\xE3o"></td><td class="v"><input type="number" min="0" value="${esc(e[4])}" data-i="${t}" data-k="4" aria-label="Valor estimado"></td><td class="a"><button class="rm" type="button" data-rm="${t}" aria-label="Remover ${esc(e[1])}">\xD7</button></td></tr>`).join(""):'<tr><td colspan="7" class="empty">Ainda n\xE3o registou itens. Adicione o primeiro abaixo.</td></tr>',$("ss-body").querySelectorAll("[data-sel]").forEach(e=>e.onchange=updSS),updSS(),$("ss-body").querySelectorAll("input[data-k]").forEach(e=>e.onchange=()=>{SS[e.dataset.i][e.dataset.k]=e.value.trim(),guardarSS(),totSS(),toast("Guardado")}),$("ss-body").querySelectorAll("[data-rm]").forEach(e=>e.onclick=()=>{SS.splice(+e.dataset.rm,1),guardarSS(),renderSS()}),totSS()}function totSS(){const e=SS.reduce((a,o)=>a+(parseInt(o[2])||1),0),t=SS.reduce((a,o)=>a+(Number(o[4])||0),0);$("ss-tot").textContent=`${e} ${e===1?"item":"itens"}${t?` \xB7 valor declarado ${eur(t)}`:""}. As altera\xE7\xF5es ficam guardadas automaticamente.`}$("ss-add").addEventListener("submit",e=>{e.preventDefault();const t=$("ss-n").value.trim();if(!t)return;const a=$("ss-e").value.trim()||String(SS.reduce((o,n)=>Math.max(o,parseInt(n[0])||0),0)+1).padStart(4,"0");SS.push([a,t,$("ss-q").value||"1",$("ss-d").value.trim(),$("ss-v").value]),guardarSS(),renderSS(),$("ss-add").reset(),$("ss-q").value=1,$("ss-n").focus()});const TAR_DEV={km:1.07,hora:35,vel:40,base:.5,item:.15,box:.25,min:1,iva:.23,carrinha:6,margem:.1,minH:3,veic:[["35","Viatura 3,5 t",25,{2:45,3:55,4:80}],["75","Viatura 7,5 t c/ plataforma",40,{2:60,3:65,4:90}],["18","Viatura 18 t c/ plataforma",60,{2:65,3:75,4:95}]],eq2:12,eq3:25,hM3:.4,volItem:.1,volBox:{S:.48,M:.96,L:1.2}},MAT_DEV=[["cx60","Caixa 60\xD740\xD740",2.86],["cx","Caixa 50\xD740\xD730",2.75],["roup","Caixa guarda-fatos",17.6],["bolha","Pl\xE1stico bolha (rolo 20 m)",33],["cart","Cart\xE3o canelado (rolo 20 m)",27.5],["fita","Fita-cola",2.75],["pel","Pel\xEDcula aderente (200 m)",9.9],["esf","Flocos de esferovite 60 L",13.2],["perf","Perfil de espuma 2 m",3.85]],precoP=(e,t)=>{const a=TAR_DEV.veic.find(o=>o[0]===e)||TAR_DEV.veic[0];return Math.round(a[3][t]*(1+TAR_DEV.margem)*100)/100},minVP=e=>e<=25?"35":e<=40?"75":"18",ZONAS_DEV=[["Seixal",6],["Almada",14],["Barreiro",15],["Sesimbra",22],["Moita",18],["Palmela",25],["Lisboa",25],["Montijo",30],["Set\xFAbal",35],["Alcochete",35],["Oeiras",35],["Amadora",35],["Odivelas",35],["Loures",40],["Cascais",50],["Sintra",50]],minEqP=e=>e<=TAR_DEV.eq2?2:e<=TAR_DEV.eq3?3:4,n1=e=>String(Math.round(e*10)/10).replace(".",","),transpSel=(e,t)=>`<div id="${e}-zw"><div class="field"><label for="${e}-z">Morada de entrega</label><input id="${e}-z" autocomplete="street-address" placeholder="Rua, n.\xBA, c\xF3digo postal, localidade"><span class="sub" id="${e}-zs" style="font-size:.8rem;margin:0" aria-live="polite">A dist\xE2ncia \xE9 calculada automaticamente a partir da morada.</span></div><div class="field" id="${e}-zcw" hidden><label for="${e}-zc">Concelho de entrega</label><select id="${e}-zc">${ZONAS_DEV.map(([a,o])=>`<option value="${o}">${a}</option>`).join("")}<option value="45">Outro concelho</option></select></div>
+  <div class="field"><label for="${e}-v">Volume aproximado (m\xB3)</label><input id="${e}-v" type="number" min="0" step=".1" value="${Math.round(t*10)/10}"><span class="sub" style="font-size:.8rem;margin:0">At\xE9 ${TAR_DEV.carrinha} m\xB3 vai a nossa carrinha. Mais do que isso, vai uma transportadora parceira e escolhe a viatura e a equipa.</span></div>
+  <div class="field" id="${e}-ew"><label for="${e}-e">Viatura e equipa (transportadora parceira)</label><select id="${e}-e">${TAR_DEV.veic.map(([a,o,n])=>`<optgroup label="${o} \xB7 ~${n} m\xB3">${[2,3,4].map(i=>`<option value="${a}|${i}">${i} t\xE9cnicos \xB7 ${eur(precoP(a,i))}/h</option>`).join("")}</optgroup>`).join("")}</select></div></div>
+  <details class="card" style="padding:10px 12px"><summary style="cursor:pointer;font-weight:600">Precisa de material de embalamento? (opcional)</summary><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">${MAT_DEV.map(([a,o,n])=>`<div class="field" style="margin:0"><label for="${e}-m-${a}">${o} \xB7 ${eur(n)}</label><input id="${e}-m-${a}" type="number" min="0" step="1" value="0"></div>`).join("")}</div></details>`;function estDev(e,t,a,o,n,i,r){const s=TAR_DEV,l=c=>Math.ceil(c*2-1e-9)/2,d=MAT_DEV.reduce((c,[k,,w])=>c+Number((r||{})[k]||0)*w,0);if(e){const c=Math.round(d*100)/100;return{rec:1,km:0,h:0,vKm:0,vMo:0,vMat:d,l:c,tot:Math.round(c*(1+s.iva)*100)/100,acf:1,eq:2,min:2,mat:r}}const p=2*t,m=n<=s.carrinha,u=m?2:minEqP(n),f=["35","75","18"],v=minVP(n),g=String(i||"").includes("|")?String(i).split("|"):[v,u],b=m?"35":f.indexOf(g[0])<f.indexOf(v)?v:g[0],h=m?2:Math.max(Number(g[1])||u,u),x=m?Math.max(s.min,l(s.base+a*s.item+o*s.box+p/s.vel)):Math.max(s.minH,l(s.base+p/s.vel+n*s.hM3*2/h)),y=m?p*s.km:0,S=m?s.hora:precoP(b,h),C=x*S,A=Math.round((y+C+d)*100)/100;return{km:p,h:x,vKm:y,vMo:C,ph:S,vMat:d,l:A,tot:Math.round(A*(1+s.iva)*100)/100,acf:m,eq:h,min:u,mat:r,vol:n,v:b,mv:v,mod:b+"|"+h,veicN:(s.veic.find(c=>c[0]===b)||s.veic[0])[1]}}const lerTransp=(e,t,a,o)=>{const n=Number($(e+"-v").value||0),i={};MAT_DEV.forEach(([l])=>{const d=Number($(e+"-m-"+l).value||0);d>0&&(i[l]=d)});const r=estDev(t,Number($(e+"-z").dataset.km||(!$(e+"-zcw").hidden?$(e+"-zc").value:0)),a,o,n,$(e+"-e").value,i),s=["35","75","18"];return $(e+"-ew").hidden=r.acf,[...$(e+"-e").options].forEach(l=>{const[d,p]=l.value.split("|");l.disabled=s.indexOf(d)<s.indexOf(r.mv)||Number(p)<r.min}),r.acf||($(e+"-e").value=r.mod),r},estHTML=e=>{const t=MAT_DEV.filter(([a])=>Number((e.mat||{})[a])>0).map(([a,o,n])=>`${o}: ${e.mat[a]} \xD7 ${eur(n)} = ${eur(e.mat[a]*n)}`);return e.rec&&!e.l?'<div class="card" style="padding:12px;background:var(--bg)"><b>Sem custo de devolu\xE7\xE3o.</b> <span class="sub" style="margin:0;font-size:.85rem">Deixamos os itens preparados na rece\xE7\xE3o para levantar na data combinada.</span></div>':`<div class="card" style="padding:12px;display:grid;gap:4px;background:var(--bg)"><span class="k">Estimativa do custo${e.rec?" do material":" da devolu\xE7\xE3o"}</span><span style="font-size:.9rem">${e.rec?"":e.acf?`Carrinha ACF Storage+ \xB7 ${e.km?`${e.km} km (ida e volta) \xD7 ${eur(TAR_DEV.km)} = ${eur(e.vKm)}`:"desloca\xE7\xE3o calculada assim que indicar a morada"}<br>M\xE3o de obra, 2 t\xE9cnicos: ${n1(e.h)} h \xD7 ${eur(TAR_DEV.hora)} = ${eur(e.vMo)}`:`Transportadora parceira (${n1(e.vol)} m\xB3) \xB7 ${e.veicN}, ${e.eq} t\xE9cnicos: ${n1(e.h)} h \xD7 ${eur(e.ph)} = ${eur(e.vMo)}<br><small>Desloca\xE7\xE3o inclu\xEDda, m\xEDnimo de ${TAR_DEV.minH} horas. Para este volume, o m\xEDnimo \xE9 de ${e.min} t\xE9cnicos.</small>`}${t.length?(e.rec?"":"<br>")+t.join("<br>"):""}</span><b style="font-family:var(--display);font-size:1.1rem">${eur(e.l)} + IVA <small style="font-weight:400;color:var(--muted)">(${eur(e.tot)} com IVA)</small></b><span class="sub" style="font-size:.8rem;margin:0">\xC9 uma estimativa. No fim faturamos com os km, as horas e o material reais.</span></div>`},ENVIO_EMAIL="geral@acfadvision.com",b64u=e=>btoa(unescape(encodeURIComponent(e))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");async function postarEmail(e){const t=new AbortController,a=setTimeout(()=>t.abort(),12e3);try{const o=await fetch("https://formsubmit.co/ajax/"+ENVIO_EMAIL,{method:"POST",signal:t.signal,headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(e)}),n=await o.json().catch(()=>({}));return o.ok&&String(n.success)==="true"}catch{return!1}finally{clearTimeout(a)}}const FILA="acf_fila_portal",filaLer=()=>{try{return JSON.parse(localStorage.getItem(FILA)||"[]")}catch{return[]}},filaGravar=e=>{try{localStorage.setItem(FILA,JSON.stringify(e.slice(-30)))}catch{}};async function enviarPedido(e,t){e!=="Folha de inventário atualizada"&&gravarPedido(e,t);const a=new Date,o="ACF-"+String(a.getFullYear()).slice(2)+String(a.getMonth()+1).padStart(2,"0")+String(a.getDate()).padStart(2,"0")+"-"+Math.random().toString(36).slice(2,6).toUpperCase(),n={ref:o,origem:"\xC1rea de cliente",tipo:e,nome:CLIENTE.nome,contrato:CLIENTE.contrato,em:a.toISOString(),resumo:Object.entries(t).map(([s,l])=>s+": "+l).join(`
+`)},i={_subject:`[${o}] ${e} \xB7 ${CLIENTE.nome} \xB7 \xC1rea de cliente ACF Storage+`,_template:"table",_captcha:"false",Refer\u00EAncia:o,Origem:"\xC1rea de cliente",Cliente:CLIENTE.nome,Contrato:CLIENTE.contrato,...t,"C\xF3digo de registo":"ACF1:"+b64u(JSON.stringify(n))},r=await postarEmail(i);return r||(filaGravar([...filaLer(),i]),toast("Sem liga\xE7\xE3o: o pedido fica guardado e \xE9 reenviado")),r}setTimeout(async()=>{const e=filaLer();if(!e.length)return;const t=[];for(const a of e)await postarEmail(a)||t.push(a);filaGravar(t)},3e3);const selSS=()=>[...$("ss-body").querySelectorAll("[data-sel]:checked")].map(e=>SS[+e.dataset.sel]);function updSS(){const e=selSS();$("ss-bar").hidden=!e.length,$("ss-seln").textContent=`${e.length} ${e.length===1?"item selecionado":"itens selecionados"}`}function autorizarRecolha(){const e=selSS();if(!e.length){toast("Selecione primeiro os itens na folha de invent\xE1rio");return}openModal(`<h3 id="m-title">Autorizar recolha pela ACF Storage+</h3><p class="sub" style="margin:0">Box ${SSBOX} \xB7 ${e.length} ${e.length===1?"item":"itens"}: ${esc(e.map(n=>(n[0]?"#"+n[0]+" ":"")+n[1]+(Number(n[2])>1?" \xD7 "+n[2]:"")).join(", "))}</p>
+    <div class="field"><label for="a-how">O que fazemos com os itens?</label><select id="a-how"><option>Entregar na minha morada (transporte faturado \xE0 hora)</option><option>Deixar preparados na rece\xE7\xE3o para eu levantar</option><option>Entregar a outra pessoa indicada por mim</option></select></div>
+    ${transpSel("a",e.reduce((n,i)=>n+(parseInt(i[2])||1)*TAR_DEV.volItem,0))}
+    <div class="field" id="a-mw"><label for="a-mor">Quem recebe (nome e telefone)</label><input id="a-mor" placeholder="Nome e telefone"></div>
+    <div class="field"><label for="a-date">Data pretendida</label><input id="a-date" type="date"></div>
+    <div class="card" style="padding:12px;background:var(--bg)"><b>Acesso \xE0 box</b><p class="sub" style="margin:4px 0 0;font-size:.85rem">A sua box tem fechadura eletr\xF3nica. Ao autorizar, a equipa ACF Storage+ recebe um acesso tempor\xE1rio, v\xE1lido s\xF3 no dia combinado e registado no sistema. N\xE3o precisa de deixar chaves nem c\xF3digos.</p></div>
+    <div id="a-est"></div>
+    <label class="chk"><input type="checkbox" id="a-ok1"><span>Autorizo a ACF Storage+ a entrar na box ${SSBOX} uma \xFAnica vez, na data combinada, apenas para retirar os itens acima. A ACF entra com um acesso eletr\xF3nico tempor\xE1rio, fotografa a box \xE0 entrada e \xE0 sa\xEDda e volta a fech\xE1-la. Os restantes bens continuam sob a minha responsabilidade.</span></label>
+    <label class="chk"><input type="checkbox" id="a-ok2"><span>Confirmo que os itens est\xE3o identificados com as etiquetas indicadas. Se um item n\xE3o estiver na box ou n\xE3o tiver etiqueta, a ACF n\xE3o o procura entre os outros bens e informa-me.</span></label>
+    <div class="field"><label for="a-nome">Nome completo (vale como assinatura)</label><input id="a-nome" autocomplete="name"></div>
+    <p class="sub" style="margin:0;font-size:.85rem">Pedidos com 2 dias \xFAteis de anteced\xEAncia. Confirmamos por email a data e o valor do transporte.</p>
+    <div class="row"><button class="btn outline" type="button" data-close>Cancelar</button><button class="btn primary" type="button" id="a-send">Enviar autoriza\xE7\xE3o</button></div>`);const t=new Date;t.setDate(t.getDate()+3),$("a-date").min=t.toISOString().slice(0,10);const a=e.reduce((n,i)=>n+1,0),o=()=>{const n=$("a-how").selectedIndex===1;$("a-mw").hidden=n,$("a-zw").hidden=n,$("a-est").innerHTML=estHTML(lerTransp("a",n,a,0))};o(),["a-how","a-z","a-e"].forEach(n=>$(n).onchange=o),$("sheet").querySelectorAll('[id^="a-m-"],#a-v').forEach(n=>n.addEventListener("input",o)),$("a-send").onclick=()=>{const n=$("a-date").value?!$("a-zw").hidden&&!$("a-z").value.trim()?"a-z":!$("a-mw").hidden&&!$("a-mor").value.trim()?"a-mor":$("a-ok1").checked?$("a-ok2").checked?$("a-nome").value.trim().length<5?"a-nome":"":"a-ok2":"a-ok1":"a-date";if(n){$(n).focus(),toast(n.startsWith("a-ok")?"Confirme as duas declara\xE7\xF5es":"Preencha os campos em falta");return}const i=$("a-how").selectedIndex===1,r=lerTransp("a",i,a,0);enviarPedido("Autoriza\xE7\xE3o de recolha",{Box:SSBOX,Itens:e.map(s=>(s[0]?"#"+s[0]+" ":"")+s[1]+(Number(s[2])>1?" \xD7 "+s[2]:"")).join(", "),"O que fazer":$("a-how").value,"Morada de entrega":$("a-zw").hidden?"\u2014":$("a-z").value.trim(),"Dist\xE2ncia (ida e volta)":$("a-zw").hidden||!$("a-z").dataset.km?"\u2014":2*Number($("a-z").dataset.km)+" km","Quem recebe":$("a-mor").value||"\u2014","Data pretendida":$("a-date").value,Estimativa:i&&!r.l?"sem custo (levanta na rece\xE7\xE3o)":eur(r.l)+" + IVA","Assinado por":$("a-nome").value.trim()}),HIST.unshift({t:`Autoriza\xE7\xE3o de recolha \xB7 ${SSBOX} \xB7 ${e.length} ${e.length===1?"item":"itens"} \xB7 ${i&&!r.l?"levanta na rece\xE7\xE3o":"estimativa "+eur(r.l)+" + IVA"}`,d:$("a-date").value,s:"Autoriza\xE7\xE3o enviada",cls:"warn"}),renderHist(),closeModal(),$("ss-body").querySelectorAll("[data-sel]:checked").forEach(s=>s.checked=!1),updSS(),toast("Autoriza\xE7\xE3o enviada. Confirmamos por email.")}}$("ss-auth").addEventListener("click",autorizarRecolha),$("req-auth").addEventListener("click",()=>{document.querySelector('[data-tab="inv"]').click(),toast("Selecione na folha de invent\xE1rio os itens a recolher")});const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>';function renderInv(){renderSS(),$("inv-date").textContent=dt(INV.atualizado);const e=INV.boxes.reduce((t,a)=>t+a.items.length,0)+SS.length;$("inv-count").textContent=e,$("boxes").innerHTML=INV.boxes.map((t,a)=>`<article class="box">
+    <div class="box-h"><div class="t"><span class="sz">${t.sz||"·"}</span><div><b>Box ${t.id}</b><small>${t.selo?"Selo n.\xBA "+t.selo+" \xB7 ":""}${t.rec?"recolhida a "+dt(t.rec)+" \xB7 ":""}${t.items.length} ${t.items.length===1?"item":"itens"}</small></div></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" data-box="${a}"> Box inteira</label></div>
+    <ul class="items">${t.items.map((o,n)=>`<li data-q="${esc((o[0]+" "+o[1]).toLowerCase())}"><input type="checkbox" data-it="${a}-${n}" aria-label="Selecionar ${esc(o[0])}"><span class="thumb">${icon}</span><span class="nm">${esc(o[0])}${o[1]?`<small>${esc(o[1])}</small>`:""}</span>${o[2]?`<button class="btn outline sm" type="button" data-photo="${a}-${n}">Foto</button>`:""}</li>`).join("")}</ul></article>`).join(""),$("boxes").querySelectorAll("[data-box]").forEach(t=>t.onchange=()=>{$("boxes").querySelectorAll(`[data-it^="${t.dataset.box}-"]`).forEach(a=>a.checked=t.checked),updSel()}),$("boxes").querySelectorAll("[data-it]").forEach(t=>t.onchange=updSel),$("boxes").querySelectorAll("[data-photo]").forEach(t=>t.onclick=()=>{const[a,o]=t.dataset.photo.split("-"),n=INV.boxes[a].items[o];if(n[2]){abrirFicheiro(n[2]);return}openModal(`<h3 id="m-title">${esc(n[0])}</h3><div class="preview" style="place-items:center;min-height:200px;color:var(--accent)">${icon.replace("<svg",'<svg style="width:64px;height:64px"')}<span class="sub">Fotografia tirada na recolha</span></div><div class="row"><button class="btn outline" type="button" data-close>Fechar</button></div>`)})}function sel(){return[...$("boxes").querySelectorAll("[data-it]:checked")].map(e=>{const[t,a]=e.dataset.it.split("-");return{box:INV.boxes[t].id,it:INV.boxes[t].items[a][0]}})}function updSel(){const e=sel();$("selbar").hidden=!e.length,$("sel-n").textContent=`${e.length} ${e.length===1?"item selecionado":"itens selecionados"}`}$("inv-q").addEventListener("input",e=>{const t=e.target.value.trim().toLowerCase();$("boxes").querySelectorAll(".items li").forEach(a=>a.classList.toggle("hide",t.length>1&&!a.dataset.q.includes(t))),$("boxes").querySelectorAll(".box").forEach(a=>a.hidden=t.length>1&&!a.querySelector(".items li:not(.hide)"))}),$("ask-return").addEventListener("click",()=>{const e=sel(),t=[...$("boxes").querySelectorAll("[data-box]:checked")].map(s=>INV.boxes[s.dataset.box]),a=t.reduce((s,l)=>s+(TAR_DEV.volBox[l.sz]||1),0)+Math.max(0,e.length-t.reduce((s,l)=>s+l.items.length,0))*TAR_DEV.volItem;openModal(`<h3 id="m-title">Pedir devolu\xE7\xE3o</h3><p class="sub" style="margin:0">${e.length} ${e.length===1?"item":"itens"}: ${esc(e.map(s=>s.it).join(", "))}</p>
+    <div class="field"><label for="r-how">Como quer receber?</label><select id="r-how"><option>Entrega na minha morada</option><option>Vou buscar \xE0s instala\xE7\xF5es</option></select></div>
+    ${transpSel("r",a)}<div id="r-est"></div>
+    <div class="field"><label for="r-date">Data pretendida</label><input id="r-date" type="date"></div>
+    <p class="sub" style="margin:0;font-size:.85rem">Pedidos com 2 dias \xFAteis de anteced\xEAncia. Confirmamos por email.</p>
+    <div class="row"><button class="btn outline" type="button" data-close>Cancelar</button><button class="btn primary" type="button" id="r-ok">Enviar pedido</button></div>`);const o=new Date;o.setDate(o.getDate()+3),$("r-date").min=o.toISOString().slice(0,10);const n=[...$("boxes").querySelectorAll("[data-box]:checked")].length,i=e.length-[...$("boxes").querySelectorAll("[data-box]:checked")].reduce((s,l)=>s+INV.boxes[l.dataset.box].items.length,0),r=()=>{const s=$("r-how").selectedIndex===1;$("r-zw").hidden=s,$("r-est").innerHTML=estHTML(lerTransp("r",s,Math.max(0,i),n))};r(),["r-how","r-z","r-e"].forEach(s=>$(s).onchange=r),$("sheet").querySelectorAll('[id^="r-m-"],#r-v').forEach(s=>s.addEventListener("input",r)),$("r-ok").onclick=()=>{if($("r-how").selectedIndex!==1&&!$("r-z").value.trim()){$("r-z").focus(),toast("Indique a morada de entrega");return}if(!$("r-date").value){$("r-date").focus();return}const s=$("r-how").selectedIndex===1,l=lerTransp("r",s,Math.max(0,i),n);enviarPedido("Pedido de devolu\xE7\xE3o",{Itens:e.map(d=>d.box+" \xB7 "+d.it).join(", "),"Como quer receber":$("r-how").value,"Morada de entrega":s?"\u2014":$("r-z").value.trim(),"Dist\xE2ncia (ida e volta)":s||!$("r-z").dataset.km?"\u2014":2*Number($("r-z").dataset.km)+" km","Data pretendida":$("r-date").value,Estimativa:s&&!l.l?"sem custo (levanta nas instala\xE7\xF5es)":eur(l.l)+" + IVA"}),HIST.unshift({t:`Devolu\xE7\xE3o de ${e.length} ${e.length===1?"item":"itens"} \xB7 ${s&&!l.l?"levanta nas instala\xE7\xF5es":"estimativa "+eur(l.l)+" + IVA"}`,d:$("r-date").value,s:"Pedido enviado",cls:"warn"}),renderHist(),closeModal(),$("boxes").querySelectorAll("input:checked").forEach(d=>d.checked=!1),updSel(),toast("Pedido de devolu\xE7\xE3o enviado")}});function renderPag(){const e=DOCS.filter(t=>t.s==="Por pagar");$("pend").innerHTML=e.length?e.map(t=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b style="font-family:var(--display)">${t.t}</b><div class="sub" style="margin:0">Vence a 8 de ${new Date(t.d+"T12:00").toLocaleDateString("pt-PT",{month:"long"})} \xB7 IVA inclu\xEDdo</div></div><div style="display:flex;gap:12px;align-items:center"><span class="big">${eur(t.v)}</span><button class="btn primary" type="button" data-pay="${DOCS.indexOf(t)}">Pagar</button></div></div>`).join(""):'<div class="card"><span class="pill ok">Tudo pago</span> <span class="sub">N\xE3o tem faturas por pagar.</span></div>',$("pend").querySelectorAll("[data-pay]").forEach(t=>t.onclick=()=>{const a=DOCS[t.dataset.pay];openModal(`<h3 id="m-title">Pagar ${a.t}</h3><div class="big">${eur(a.v)}</div>
+      <div class="field"><label for="p-m">Meio de pagamento</label><select id="p-m"><option>MB WAY</option><option>Apple Pay / cart\xE3o</option><option>Transfer\xEAncia banc\xE1ria</option></select></div>
+      <p class="sub" style="margin:0;font-size:.85rem">Indique como vai pagar. Enviamos os dados de pagamento por email e, quando confirmarmos a receção, a fatura passa a paga.</p>
+      <div class="row"><button class="btn outline" type="button" data-close>Cancelar</button><button class="btn primary" type="button" id="p-ok">Enviar</button></div>`),$("p-ok").onclick=()=>{enviarPedido("Pagamento indicado pelo cliente",{Documento:a.t,Valor:eur(a.v),"Meio de pagamento":$("p-m").value}),a.s="Pagamento indicado",a.cls="info",closeModal(),toast("Pedido enviado. Confirmamos por email."),start()}})}function renderHist(){$("hist").innerHTML=HIST.map(e=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)"><span>${esc(e.t)} <small class="sub">\xB7 ${dt(e.d)}</small></span><span class="pill ${e.cls}">${e.s}</span></div>`).join("")}document.addEventListener("click",e=>{const t=e.target.closest("[data-req]");if(!t)return;const a=t.dataset.req;openModal(`<h3 id="m-title">${esc(a)}</h3><div class="field"><label for="q-msg">Detalhes</label><textarea id="q-msg" rows="4"></textarea></div>
+    <div class="row"><button class="btn outline" type="button" data-close>Cancelar</button><button class="btn primary" type="button" id="q-ok">Enviar</button></div>`),$("q-ok").onclick=()=>{enviarPedido(a,{Detalhes:$("q-msg").value||"\u2014"}),HIST.unshift({t:a,d:new Date().toISOString().slice(0,10),s:"Pedido enviado",cls:"warn"}),renderHist(),closeModal(),toast("Pedido enviado")}});
+/* distância automática a partir da morada: OpenStreetMap (Nominatim) + OSRM, só ida; a estimativa conta ida e volta */
+const ARMAZEM_GEO={lat:38.5958,lon:-9.1158};let KM_T=null;async function geoCascata(v){const base="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=pt&accept-language=pt&";
+  const limpa=v.replace(/\b(lote|lt\.?|r\/c|rc|esq\.?|dto\.?|dt\.?|frente|andar|piso|bloco|fra[cç][aã]o)\s*[\w\/º.-]*/gi," ").replace(/\s*,\s*,+/g,",").replace(/\s+/g," ").trim();
+  const cp7=(v.match(/\b(\d{4})-(\d{3})\b/)||[]),partes=v.split(",").map(x=>x.trim()).filter(Boolean),loc=partes.filter(x=>!/\d{4}-\d{3}/.test(x)&&!/^\d+$/.test(x)&&!/^(lote|lt)\b/i.test(x)).pop()||"",rua=(partes[0]||"").replace(/\b(lote|lt\.?)\s*\S+/gi,"").trim();
+  const tent=[base+"q="+encodeURIComponent(v),limpa!==v?base+"q="+encodeURIComponent(limpa):null,rua&&loc&&loc!==rua?base+"street="+encodeURIComponent(rua)+"&city="+encodeURIComponent(loc):null,cp7[0]?base+"postalcode="+cp7[0]:null,rua&&cp7[1]?base+"q="+encodeURIComponent(rua+", "+cp7[1]):null,loc&&loc!==rua?base+"q="+encodeURIComponent(loc+", Portugal"):null,cp7[1]?base+"postalcode="+cp7[1]:null].filter(Boolean);
+  let falhouRede=!0;for(const u of [...new Set(tent)]){try{const j=await(await fetch(u)).json();falhouRede=!1;if(j.length)return{lat:+j[0].lat,lon:+j[0].lon,aprox:u!==tent[0]};}catch(e){}}
+  const er=new Error(falhouRede?"rede":"nf");er.rede=falhouRede;throw er;}
 
-/* ----- MODO DE DEMONSTRAÇÃO: só fora do site alojado (ex.: pré-visualização no Claude). Dados fictícios, nada é guardado. ----- */
-const DEMO=!/github\.io$|acfstorage\.|acfadvision\./i.test(location.hostname);
-function mockSB(){
-  const uid=()=>([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^Math.random()*16>>4).toString(16));
-  const hoje=new Date().toISOString().slice(0,10);
-  const c1=uid(),c2=uid(),U1=uid();
-  const T={
-    clientes:[{id:c1,codigo:"D01",nome:"Cliente Exemplo, Lda",email:"cliente@exemplo.pt",nif:"500000000",telefone:"910000000",user_id:U1,ativo:!0,criado:hoje},
-              {id:c2,codigo:"D02",nome:"Maria Exemplo",email:"maria@exemplo.pt",nif:"200000000",telefone:"920000000",user_id:null,ativo:!0,criado:hoje}],
-    unidades:[{id:uid(),cliente_id:c1,unidade:"B010",descricao:"Box self-storage 15 m²",contrato:"CT900",inicio:"2027-01-01",fim:"2027-12-31",mensalidade:250},
-              {id:uid(),cliente_id:c2,unidade:"B011",descricao:"Box self-storage 15 m²",contrato:"CT901",inicio:"2027-02-01",fim:null,mensalidade:250}],
-    documentos:[{id:uid(),cliente_id:c1,tipo:"Contrato",titulo:"Contrato CT900",data:"2027-01-01",ficheiro:c1+"/demo1.pdf",tamanho:182000,criado_por:"geral@acfadvision.com"},
-                {id:uid(),cliente_id:c1,tipo:"Fatura",titulo:"Fatura FT 2027/1",data:"2027-01-15",ficheiro:c1+"/demo2.pdf",tamanho:96000,criado_por:"geral@acfadvision.com"},
-                {id:uid(),cliente_id:c1,tipo:"Mapa de consumos",titulo:"Consumos janeiro 2027",data:"2027-01-15",ficheiro:c1+"/demo3.pdf",tamanho:64000,criado_por:"geral@acfadvision.com"}],
-    pedidos:[{id:uid(),cliente_id:c1,tipo:"Acesso",detalhes:{nota:"Pedido de exemplo"},estado:"Novo",criado:new Date().toISOString()}]
-  };
-  const FILES={};let SES=null;
-  const q=(tab)=>{let rows=null,op="select",payload=null,filt=[],ord=null,lim=null,one=0,join=!1;
-    const b={select(s){if(op==="select")op="select";if(s&&s.includes("clientes("))join=!0;return b},
-      insert(d){op="insert";payload=d;return b},update(d){op="update";payload=d;return b},delete(){op="delete";return b},
-      eq(k,v){filt.push([k,v]);return b},order(k,o){ord=[k,o&&o.ascending===!1];return b},limit(n){lim=n;return b},
-      maybeSingle(){one=1;return b},single(){one=2;return b},
-      then(res,rej){try{res(run())}catch(e){rej(e)}}};
-    const run=()=>{const t=T[tab];const m=r=>filt.every(([k,v])=>r[k]===v);
-      if(op==="insert"){const arr=(Array.isArray(payload)?payload:[payload]).map(r=>({id:uid(),criado:new Date().toISOString(),estado:tab==="pedidos"?"Novo":undefined,...r}));t.push(...arr);rows=arr}
-      else if(op==="update"){rows=t.filter(m);rows.forEach(r=>Object.assign(r,payload))}
-      else if(op==="delete"){rows=t.filter(m);T[tab]=t.filter(r=>!m(r))}
-      else{rows=t.filter(m);if(SES&&!SES.eq&&tab!=="clientes"){const me=T.clientes.find(c=>c.user_id===SES.user.id);rows=rows.filter(r=>me&&r.cliente_id===me.id)}
-        if(ord)rows=[...rows].sort((a,b)=>(a[ord[0]]>b[ord[0]]?1:-1)*(ord[1]?-1:1));if(lim)rows=rows.slice(0,lim);
-        if(join)rows=rows.map(r=>({...r,clientes:T.clientes.find(c=>c.id===r.cliente_id)||null}))}
-      rows=JSON.parse(JSON.stringify(rows));return {data:one?(rows[0]||null):rows,error:null}};
-    return b};
-  return {
-    from:q,
-    rpc:async(n,a)=>{if(n==="email_autorizado")return {data:/@/.test(a.p_email),error:null};
-      if(n==="e_equipa")return {data:!!(SES&&SES.eq),error:null};
-      if(n==="ligar_conta"){const c=T.clientes.find(c=>c.email===SES.user.email)||T.clientes[0];c.user_id=SES.user.id;return {data:c.id,error:null}}
-      return {data:null,error:null}},
-    auth:{getSession:async()=>({data:{session:SES}}),signInWithOtp:async()=>({error:null}),
-      verifyOtp:async({email})=>{const eq=/^geral@acfadvision\.com$/i.test(email);SES={eq,user:{id:eq?uid():U1,email:eq?email:T.clientes[0].email}};return {data:{session:SES},error:null}},
-      signOut:async()=>{SES=null;return {error:null}}},
-    storage:{from:()=>({upload:async(p,f)=>{FILES[p]=f;return {data:{path:p},error:null}},
-      remove:async(ps)=>{ps.forEach(p=>delete FILES[p]);return {error:null}},
-      createSignedUrl:async(p)=>{const f=FILES[p]||new Blob(["%PDF-1.4\n% Documento de demonstração\n"],{type:"application/pdf"});return {data:{signedUrl:URL.createObjectURL(f)},error:null}}})}
-  };
-}
-let sb=null,SESS=null,CLI=null,EQUIPA=!1;
-if(DEMO){sb=mockSB();document.body.insertAdjacentHTML("afterbegin",'<div style="background:#fff4d6;color:#6b4e00;border-bottom:1px solid #f0d58a;padding:8px 16px;font-size:13px;text-align:center">Modo de demonstração: dados fictícios, nada é guardado. Entre com qualquer email e qualquer código de 6 algarismos (geral@acfadvision.com abre o painel da equipa). No site alojado entra-se a sério.</div>');iniciar()}
-else if(!SUPA_URL||!SUPA_KEY||!window.supabase){ver("v-off")}
-else{
-  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:!0,autoRefreshToken:!0}});
-  iniciar();
-}
-async function iniciar(){
-  const {data}=await sb.auth.getSession();
-  if(data&&data.session){SESS=data.session;await entrar()}else ver("v-login");
-}
-/* ----- login por código ----- */
-let EMAIL="";
-$("f-mail").onsubmit=async e=>{e.preventDefault();const m=$("l-mail").value.trim().toLowerCase();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){msg("l-msg","Escreva um email válido.","err");return}
-  $("b-mail").disabled=!0;msg("l-msg","");
-  try{const {data:ok,error:e1}=await sb.rpc("email_autorizado",{p_email:m});if(e1)throw e1;
-    if(!ok){msg("l-msg","Este email não tem acesso à Área de cliente. Se é cliente, confirme o email do contrato ou fale connosco.","err");return}
-    const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:!0,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
-    EMAIL=m;$("f-mail").hidden=!0;$("f-code").hidden=!1;$("l-code").focus();msg("l-msg","Enviámos um código para "+m+". Pode demorar um minuto.","ok");
-  }catch(err){console.error(err);msg("l-msg",/rate|seconds/i.test(err.message||"")?"Já pedimos um código há pouco. Espere um minuto e tente de novo.":/fetch|network|load failed/i.test(String(err.message||err))?"Sem ligação ao servidor da Área de cliente. Se estiver a ver a página dentro do Claude, abra-a no site alojado.":"Não foi possível enviar o código ("+(err.message||"erro")+"). Tente de novo.","err")}
-  finally{$("b-mail").disabled=!1}};
-$("f-code").onsubmit=async e=>{e.preventDefault();const c=$("l-code").value.replace(/\D/g,"");if(c.length<6){msg("l-msg","Escreva o código de 6 algarismos.","err");return}
-  $("b-code").disabled=!0;
-  try{const {data,error}=await sb.auth.verifyOtp({email:EMAIL,token:c,type:"email"});if(error)throw error;SESS=data.session;msg("l-msg","");await entrar()}
-  catch{msg("l-msg","Código errado ou expirado. Peça um novo.","err")}finally{$("b-code").disabled=!1}};
-$("l-outra").onclick=e=>{e.preventDefault();$("f-code").hidden=!0;$("f-mail").hidden=!1;$("l-code").value="";msg("l-msg","")};
-$("sair").onclick=async()=>{await sb.auth.signOut();location.reload()};
+function zcMostrar(el,on){const w=$(el.id+"cw");w&&(w.hidden=!on)}async function kmDaMorada(el){const v=el.value.trim(),st=$(el.id+"s");if(v.length<8){if(el.dataset.k===v)return;delete el.dataset.km;el.dataset.k=v;st&&(st.textContent="A distância é calculada automaticamente a partir da morada.");el.dispatchEvent(new Event("change"));return}
+  if(el.dataset.k===v)return;el.dataset.k=v;st&&(st.textContent="A calcular a distância…");
+  try{const g0=await geoCascata(v),g=[g0];
+    let r;try{r=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${ARMAZEM_GEO.lon},${ARMAZEM_GEO.lat};${(+g[0].lon).toFixed(5)},${(+g[0].lat).toFixed(5)}?overview=false`)).json()}catch(x){const er=new Error("rede");er.rede=1;throw er}if(r.code!=="Ok")throw 0;
+    if(el.dataset.k!==v)return;const km=Math.ceil(r.routes[0].distance/1000);el.dataset.km=km;st&&(st.textContent=`Distância: ${km} km até à morada (${2*km} km ida e volta)${g0.aprox?" · aproximada pela rua, código postal ou localidade":""}.`);zcMostrar(el,!1)}
+  catch(e){if(el.dataset.k!==v)return;delete el.dataset.km;st&&(st.textContent=e&&e.rede?"O cálculo automático não está disponível neste momento. Escolha o concelho para a estimativa; confirmamos os quilómetros por email.":"Não encontrámos esta morada no mapa. Escolha o concelho para a estimativa; confirmamos os quilómetros por email.");zcMostrar(el,!0)}
+  el.dispatchEvent(new Event("change"))}
+document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches("#a-z,#r-z")){clearTimeout(KM_T);const el=e.target;KM_T=setTimeout(()=>kmDaMorada(el),1200)}});
+document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("#a-zc,#r-zc")){const z=$(e.target.id.slice(0,-1));z&&z.dispatchEvent(new Event("change"))}if(e.target.matches&&e.target.matches("#a-z,#r-z")&&e.target.dataset.k!==e.target.value.trim()){clearTimeout(KM_T);kmDaMorada(e.target)}});
 
+/* ---------- Ligação aos dados reais (Supabase) · modo de demonstração fora do site alojado ---------- */
+const SUPA_URL="https://jubsaydhmadgerfssagb.supabase.co",SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1YnNheWRobWFkZ2VyZnNzYWdiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODY3NjEsImV4cCI6MjExMTg2Mjc2MX0.kCYAVE1mfl2GXKls9aJ5kijULWPQG5zrmbuMim1EkMY";
+const DEMO=!!window.ACF_DEMO;let sb=null,SESS=null,CLI=null,EMAIL="",SSALL=[],SS_T=null;
+if(DEMO&&window.mockSB){sb=mockSB();demoBanner("Modo de demonstração: dados fictícios, nada fica guardado no servidor. Entre com <b>cliente@exemplo.pt</b> e quaisquer 6 algarismos (com <b>geral@acfadvision.com</b> abre a gestão da equipa). No site alojado entra-se a sério.")}
+else if(window.supabase){sb=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:!0,autoRefreshToken:!0}})}
+function lmsg(t,err){const m=$("l-msg");m.hidden=!t;m.textContent=t||"";m.style.background=err?"#fde8e8":"var(--warn-bg)";m.style.color=err?"#a1261b":"var(--warn)"}
+$("login-form").addEventListener("submit",async ev=>{ev.preventDefault();if(!sb){lmsg("A Área de cliente está indisponível neste momento. Tente mais tarde.",1);return}
+  const btn=$("l-btn");
+  if($("w-code").hidden){const m=$("l-mail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){lmsg("Escreva um email válido.",1);$("l-mail").focus();return}
+    btn.disabled=!0;lmsg("A enviar o código…");
+    try{const {data:ok,error:e1}=await sb.rpc("email_autorizado",{p_email:m});if(e1)throw e1;
+      if(!ok){lmsg("Este email não está registado na Área de cliente. Use o email do contrato ou escreva-nos para geral@acfadvision.com.",1);btn.disabled=!1;return}
+      const {error}=await sb.auth.signInWithOtp({email:m,options:{shouldCreateUser:!0,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+      EMAIL=m;$("w-code").hidden=!1;$("l-mail").readOnly=!0;$("l-outra").hidden=!1;btn.textContent="Entrar";
+      lmsg(DEMO?"Demonstração: escreva quaisquer 6 algarismos.":"Enviámos um código de 6 algarismos para "+m+". Se não o encontrar, veja no spam.");$("l-code").focus()}
+    catch(err){console.error(err);lmsg(/rate|seconds/i.test(err.message||"")?"Já pedimos um código há pouco. Espere um minuto e tente de novo.":/fetch|network|load failed/i.test(String(err.message||err))?"Sem ligação ao servidor da Área de cliente. Tente de novo dentro de momentos.":"Não foi possível enviar o código ("+(err.message||"erro")+").",1)}
+    btn.disabled=!1;return}
+  const c=$("l-code").value.replace(/\D/g,"");if(c.length!==6){lmsg("O código tem 6 algarismos.",1);$("l-code").focus();return}
+  btn.disabled=!0;try{const {data,error}=await sb.auth.verifyOtp({email:EMAIL,token:c,type:"email"});if(error)throw error;SESS=data.session;lmsg("");await entrar()}
+  catch(err){console.error(err);lmsg("Código inválido ou expirado. Peça um novo.",1)}btn.disabled=!1});
+$("l-outra").onclick=()=>{$("w-code").hidden=!0;$("l-mail").readOnly=!1;$("l-outra").hidden=!0;$("l-code").value="";$("l-btn").textContent="Enviar código de acesso";lmsg("");$("l-mail").focus()};
 async function entrar(){
-  const email=SESS.user.email;$("who").textContent=email;$("who").hidden=!1;$("sair").hidden=!1;
-  const {data:eq}=await sb.rpc("e_equipa");EQUIPA=!!eq;
-  if(EQUIPA){ver("v-eq");await eqCarregar();return}
+  const {data:eq}=await sb.rpc("e_equipa");if(eq){location.href="gestao-clientes.html";return}
   await sb.rpc("ligar_conta");
   const {data:cl}=await sb.from("clientes").select("*").eq("user_id",SESS.user.id).maybeSingle();
-  if(!cl){ver("v-login");msg("l-msg","Esta conta não está associada a nenhum cliente. Fale connosco.","err");await sb.auth.signOut();return}
-  CLI=cl;ver("v-cli");$("c-ola").textContent="Olá, "+cl.nome.split(/\s+/)[0];$("c-sub").textContent=[cl.nome,cl.codigo?"Cliente "+cl.codigo:""].filter(Boolean).join(" · ");
-  cliDocs();cliBoxes();cliPeds();
-}
-/* ----- cliente ----- */
-let DOCS=[],FILT="Todos";
-async function cliDocs(){const {data}=await sb.from("documentos").select("*").order("data",{ascending:!1});DOCS=data||[];desenharDocs($("c-docs"),DOCS,!1);filtros()}
-function filtros(){const tipos=["Todos",...TIPOS.filter(t=>DOCS.some(d=>d.tipo===t))];$("c-filt").innerHTML=DOCS.length?tipos.map(t=>`<button type="button" aria-pressed="${t===FILT}">${esc(t)}</button>`).join(""):"";
-  $("c-filt").querySelectorAll("button").forEach(b=>b.onclick=()=>{FILT=b.textContent;filtros();desenharDocs($("c-docs"),FILT==="Todos"?DOCS:DOCS.filter(d=>d.tipo===FILT),!1)})}
-function desenharDocs(el,docs,gerir){
-  el.innerHTML=docs.length?docs.map(d=>`<div class="row"><span class="ic">${esc((d.ficheiro.split(".").pop()||"pdf").toUpperCase())}</span><span class="tx"><b>${esc(d.titulo)}</b><small>${esc(d.tipo)} · ${dmy(d.data)}${d.tamanho?" · "+Math.max(1,Math.round(d.tamanho/1024))+" kB":""}</small></span><span class="ac"><button class="btn sm" type="button" data-abrir="${d.id}">Abrir</button>${gerir?`<button class="btn danger sm" type="button" data-apagar="${d.id}">Apagar</button>`:""}</span></div>`).join("")
-    :`<div class="empty">${gerir?"Ainda não carregou documentos para este cliente.":"Ainda não há documentos. Os contratos, faturas e mapas de consumo aparecem aqui assim que os enviarmos."}</div>`;
-  el.querySelectorAll("[data-abrir]").forEach(b=>b.onclick=()=>abrirDoc(docs.find(d=>d.id===b.dataset.abrir)));
-  el.querySelectorAll("[data-apagar]").forEach(b=>b.onclick=()=>apagarDoc(docs.find(d=>d.id===b.dataset.apagar),b));
-}
-async function abrirDoc(d){const w=window.open("","_blank");const {data,error}=await sb.storage.from("documentos").createSignedUrl(d.ficheiro,120);
+  if(!cl||cl.ativo===!1){$("v-app").hidden=!0;$("v-login").hidden=!1;lmsg("Esta conta não está associada a nenhum cliente ativo. Escreva-nos para geral@acfadvision.com.",1);await sb.auth.signOut();return}
+  CLI=cl;await carregar();$("v-login").hidden=!0;$("v-app").hidden=!1;start();aposStart();location.hash==="#docs"&&go("docs")}
+const CAT={Contrato:"Contrato",Fatura:"Faturas",Recibo:"Recibos","Mapa de consumos":"Consumos","Inventário":"Inventário",Outro:"Outros"};
+async function carregar(){
+  const [u,d,p,inv]=await Promise.all([
+    sb.from("unidades").select("*").eq("cliente_id",CLI.id).order("unidade"),
+    sb.from("documentos").select("*").eq("cliente_id",CLI.id).order("data",{ascending:!1}),
+    sb.from("pedidos").select("*").eq("cliente_id",CLI.id).order("criado",{ascending:!1}).limit(30),
+    sb.from("inventario").select("*").eq("cliente_id",CLI.id).order("unidade").order("ordem")]);
+  const U=u.data||[],ini=CLI.nome.split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+  const ini0=U.map(x=>x.inicio).filter(Boolean).sort(),fins=U.map(x=>x.fim).filter(Boolean).sort();
+  CLIENTE={nome:CLI.nome,ini,contrato:[...new Set(U.map(x=>x.contrato).filter(Boolean))].join(", ")||"—",desde:ini0[0]||null,pin:CLI.pin||"",mensal:U.reduce((a,x)=>a+Number(x.mensalidade||0),0),renova:fins[0]||null,
+    unidades:U.map(x=>({code:x.unidade,t:x.descricao||(/^B/.test(x.unidade)?"Box self-storage":/^A/.test(x.unidade)?"Armazém":"Serviço"),d:[x.contrato?"Contrato "+x.contrato:"",x.inicio?"desde "+dt(x.inicio):"",x.fim?"até "+dt(x.fim):""].filter(Boolean).join(" · ")||"—",p:Number(x.mensalidade||0)}))};
+  DOCS=(d.data||[]).map(x=>{const fat=x.tipo==="Fatura",st=x.estado||(fat?"Por pagar":x.tipo==="Contrato"?"Assinado":"Disponível");
+    return{cat:CAT[x.tipo]||x.tipo,t:x.titulo,d:x.data,s:st,cls:st==="Paga"||st==="Assinado"?"ok":st==="Por pagar"?"warn":"info",ext:(String(x.ficheiro).split(".").pop()||"pdf").toUpperCase(),v:fat||x.valor!=null?Number(x.valor||0):void 0,f:x.ficheiro}});
+  CONTRATOS.forEach(e=>DOCS.unshift({cat:"Contrato",t:`Contrato ${e.id} · assinado`,d:e.data.slice(0,10),s:"Assinado",cls:"ok",ext:"PDF",ct:e}));
+  HIST=(p.data||[]).map(x=>({t:x.tipo,d:x.criado,s:x.estado||"Novo",cls:/conclu|resolv|feito|tratad/i.test(x.estado||"")?"ok":/cancel|recus/i.test(x.estado||"")?"info":"warn"}));
+  const I=inv.data||[],A=I.filter(x=>x.origem==="acf");SSALL=I.filter(x=>x.origem==="cliente");
+  const g={};A.forEach(x=>{(g[x.unidade]=g[x.unidade]||{id:x.unidade,sz:x.tamanho||"",selo:x.selo||"",rec:x.recolha||null,items:[]}).items.push([x.item+(x.qtd>1?" ("+x.qtd+")":""),x.descricao||"",x.foto||""])});
+  INV={atualizado:A.map(x=>x.recolha||x.criado).filter(Boolean).sort().pop()||null,boxes:Object.values(g)};
+  SSBOXES=[...new Set([...U.map(x=>x.unidade).filter(x=>/^B\d/.test(x)),...SSALL.map(x=>x.unidade)])];
+  escolherSS(SSBOXES[0]||"")}
+function escolherSS(bx){SSBOX=bx;SS=SSALL.filter(x=>x.unidade===bx).map(x=>[x.etiqueta||"",x.item||"",String(x.qtd||1),x.descricao||"",x.valor!=null?String(x.valor):""]);$("ss-title").textContent=bx?`Box ${bx} · self-storage`:"Self-storage"}
+function aposStart(){
+  $("ss-sec").hidden=!SSBOX;$("vs-sec").hidden=!INV.boxes.length;$("inv-vazio").hidden=!!(SSBOX||INV.boxes.length);
+  $("ss-pick-w").hidden=SSBOXES.length<2;$("ss-pick").innerHTML=SSBOXES.map(b=>`<option${b===SSBOX?" selected":""}>${b}</option>`).join("");
+  $("pin-card").hidden=!CLIENTE.pin;$("horario").textContent=CLI.horario||"6:00–00:00, todos os dias";
+  $("metodo").textContent=CLI.pagamento||"Transferência bancária";$("mens-sub").textContent=/d[eé]bito/i.test(CLI.pagamento||"")?"débito direto no dia 8":"pagamento até ao dia 8";
+  if(!CLIENTE.renova){$("renov").textContent="Mês a mês"}if(!CLIENTE.unidades.length)$("units").innerHTML='<p class="empty">Ainda não há unidades associadas.</p>'}
+$("ss-pick").onchange=()=>{escolherSS($("ss-pick").value);renderInv()};
+function gravarSS(){if(!CLI||!SSBOX)return;const bx=SSBOX,snap=SS.map(e=>[...e]);clearTimeout(SS_T);SS_T=setTimeout(async()=>{
+  const rows=snap.map((e,i)=>({cliente_id:CLI.id,origem:"cliente",unidade:bx,etiqueta:e[0]||null,item:e[1]||"(sem nome)",qtd:parseInt(e[2])||1,descricao:e[3]||null,valor:e[4]===""||e[4]==null?null:Number(e[4]),ordem:i}));
+  const dl=await sb.from("inventario").delete().eq("cliente_id",CLI.id).eq("origem","cliente").eq("unidade",bx);if(dl.error){toast("Não foi possível guardar a folha. Tente de novo.");return}
+  if(rows.length){const r=await sb.from("inventario").insert(rows);if(r.error){toast("Não foi possível guardar a folha. Tente de novo.");return}}
+  SSALL=SSALL.filter(x=>x.unidade!==bx).concat(rows)},800)}
+async function gravarPedido(tipo,det){if(!CLI)return;try{const r=await sb.from("pedidos").insert({cliente_id:CLI.id,tipo,detalhes:det});r&&r.error&&console.error(r.error)}catch(e){console.error(e)}}
+async function abrirFicheiro(path){let w=null;try{w=window.open("","_blank")}catch{}const {data,error}=await sb.storage.from("documentos").createSignedUrl(path,120);
   if(error||!data){w&&w.close();toast("Não foi possível abrir o documento.");return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
-async function cliBoxes(){const {data}=await sb.from("unidades").select("*").order("unidade");const u=data||[];
-  $("c-boxes").innerHTML=u.length?u.map(x=>`<tr><td><b>${esc(x.unidade)}</b></td><td>${esc(x.descricao||"")}</td><td>${esc(x.contrato||"—")}</td><td>${dmy(x.inicio)} – ${x.fim?dmy(x.fim):"sem fim"}</td><td class="num">${eur(x.mensalidade)}</td></tr>`).join(""):`<tr><td colspan="5" class="note">Sem boxes associadas.</td></tr>`}
-const corEst=e=>e==="Concluído"?"ok":e==="Em curso"?"warn":"";
-async function cliPeds(){const {data}=await sb.from("pedidos").select("*").order("criado",{ascending:!1}).limit(30);const p=data||[];
-  $("c-peds").innerHTML=p.length?p.map(x=>`<div class="row"><span class="tx"><b>${esc(x.tipo)}</b><small>${new Date(x.criado).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}${x.detalhes&&x.detalhes.texto?" · "+esc(x.detalhes.texto.slice(0,90)):""}</small></span><span class="pill ${corEst(x.estado)}">${esc(x.estado)}</span></div>`).join(""):'<div class="empty">Ainda não fez pedidos.</div>'}
-$("p-tipo").onchange=()=>{$("w-mor").hidden=!/Devolu|Recolha/.test($("p-tipo").value)};
-$("f-ped").onsubmit=async e=>{e.preventDefault();const tipo=$("p-tipo").value,texto=$("p-txt").value.trim(),data=$("p-data").value,morada=$("w-mor").hidden?"":$("p-mor").value.trim();
-  if(!texto&&!morada){msg("p-msg","Escreva os detalhes do pedido.","err");return}
-  $("b-ped").disabled=!0;
-  const det={texto,data,morada};
-  const {error}=await sb.from("pedidos").insert({cliente_id:CLI.id,tipo,detalhes:det});
-  if(error){msg("p-msg","Não foi possível registar o pedido. Tente de novo.","err");$("b-ped").disabled=!1;return}
-  enviarEmail({_subject:`Área de cliente · ${tipo} · ${CLI.nome}`,_template:"table",Cliente:CLI.nome,"Código":CLI.codigo||"—",Email:CLI.email,Pedido:tipo,"Data pretendida":data?dmy(data):"—",Morada:morada||"—",Detalhes:texto||"—"});
-  msg("p-msg","Pedido enviado. Respondemos por email.","ok");$("p-txt").value="";$("p-mor").value="";$("p-data").value="";$("b-ped").disabled=!1;cliPeds()};
-$("w-mor").hidden=!/Devolu|Recolha/.test($("p-tipo").value);
+(async()=>{if(!sb)return;try{const {data}=await sb.auth.getSession();if(data&&data.session){SESS=data.session;EMAIL=data.session.user.email||"";await entrar()}}catch(e){console.error(e)}})();
 
-/* ----- equipa ----- */
-let CLIS=[],SEL=null;
-async function eqCarregar(){const {data}=await sb.from("clientes").select("*").order("nome");CLIS=data||[];eqLista();eqPedidos()}
-function eqLista(){const q=$("e-q").value.trim().toLowerCase();const l=CLIS.filter(c=>!q||[c.nome,c.email,c.codigo,c.nif].join(" ").toLowerCase().includes(q));
-  $("e-lista").innerHTML=l.length?l.map(c=>`<button type="button" data-cl="${c.id}" aria-current="${SEL&&SEL.id===c.id}"><b>${esc(c.nome)}</b><small>${esc(c.codigo||"")}${c.codigo?" · ":""}${esc(c.email)}${c.user_id?"":" · ainda não entrou"}</small></button>`).join(""):'<p class="note">Sem clientes.</p>';
-  $("e-lista").querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>eqAbrir(CLIS.find(c=>c.id===b.dataset.cl)))}
-$("e-q").oninput=eqLista;
-$("e-novo").onclick=()=>eqAbrir(null);
-async function eqAbrir(c){SEL=c;eqLista();const novo=!c;c=c||{nome:"",email:"",codigo:"",nif:"",telefone:"",ativo:!0};
-  $("e-det").innerHTML=`<div class="card"><h2>${novo?"Novo cliente":esc(c.nome)}</h2>
-   <form id="f-cl" novalidate><div class="grid2">
-    <div class="field"><label for="k-nome">Nome</label><input id="k-nome" value="${esc(c.nome)}" required></div>
-    <div class="field"><label for="k-mail">Email de acesso</label><input id="k-mail" type="email" value="${esc(c.email)}" required></div>
-    <div class="field"><label for="k-cod">Código de cliente</label><input id="k-cod" value="${esc(c.codigo||"")}" placeholder="C07"></div>
-    <div class="field"><label for="k-nif">NIF</label><input id="k-nif" value="${esc(c.nif||"")}"></div>
-    <div class="field"><label for="k-tel">Telefone</label><input id="k-tel" value="${esc(c.telefone||"")}"></div>
-    <div class="field"><label for="k-at">Acesso</label><select id="k-at"><option value="1" ${c.ativo?"selected":""}>Ativo</option><option value="0" ${c.ativo?"":"selected"}>Bloqueado</option></select></div>
-   </div><button class="btn" type="submit">${novo?"Criar cliente":"Guardar"}</button>${!novo&&c.user_id?' <span class="pill ok">Já entrou na Área de cliente</span>':""}<div id="k-msg" class="msg" hidden></div></form></div>
-   ${novo?"":`<div class="card sec"><h2>Documentos</h2>
-     <form id="f-doc" class="grid2" novalidate>
-      <div class="field"><label for="d-tipo">Tipo</label><select id="d-tipo">${TIPOS.map(t=>`<option>${t}</option>`).join("")}</select></div>
-      <div class="field"><label for="d-data">Data</label><input id="d-data" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
-      <div class="field" style="grid-column:1/-1"><label for="d-tit">Título</label><input id="d-tit" placeholder="Ex.: Fatura FT 2026/65 · novembro"></div>
-      <div class="field" style="grid-column:1/-1"><label for="d-fich">Ficheiro (PDF ou imagem, até 20 MB)</label><input id="d-fich" type="file" accept="application/pdf,image/jpeg,image/png" multiple></div>
-      <div style="grid-column:1/-1"><button class="btn" type="submit" id="b-doc">Carregar</button><div id="d-msg" class="msg" hidden></div></div>
-     </form><div class="list sec" id="e-docs"></div></div>
-     <div class="card sec"><h2>Boxes e serviços</h2><div class="tbl"><table><thead><tr><th>Box</th><th>Descrição</th><th>Contrato</th><th>Início</th><th>Fim</th><th class="num">Mensal</th><th></th></tr></thead><tbody id="e-boxes"></tbody></table></div>
-      <form id="f-box" class="grid2 sec" novalidate>
-       <div class="field"><label for="u-un">Box</label><input id="u-un" placeholder="B008"></div>
-       <div class="field"><label for="u-de">Descrição</label><input id="u-de" placeholder="Box self-storage 15 m²"></div>
-       <div class="field"><label for="u-ct">Contrato</label><input id="u-ct" placeholder="CT012"></div>
-       <div class="field"><label for="u-me">Mensalidade (€ s/ IVA)</label><input id="u-me" type="number" step="0.01" min="0"></div>
-       <div class="field"><label for="u-in">Início</label><input id="u-in" type="date"></div>
-       <div class="field"><label for="u-fi">Fim (opcional)</label><input id="u-fi" type="date"></div>
-       <div style="grid-column:1/-1"><button class="btn ghost" type="submit">+ Acrescentar box</button></div>
-      </form></div>`}`;
-  $("f-cl").onsubmit=async e=>{e.preventDefault();const d={nome:$("k-nome").value.trim(),email:$("k-mail").value.trim().toLowerCase(),codigo:$("k-cod").value.trim()||null,nif:$("k-nif").value.trim()||null,telefone:$("k-tel").value.trim()||null,ativo:$("k-at").value==="1"};
-    if(!d.nome||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){msg("k-msg","Indique o nome e um email válido.","err");return}
-    const r=novo?await sb.from("clientes").insert(d).select().single():await sb.from("clientes").update(d).eq("id",c.id).select().single();
-    if(r.error){msg("k-msg",/duplicate|unique/i.test(r.error.message)?"Já existe um cliente com esse email ou código.":"Não foi possível guardar.","err");return}
-    toast(novo?"Cliente criado. Já pode entrar com o email "+d.email:"Guardado");await eqCarregar();eqAbrir(CLIS.find(x=>x.id===r.data.id))};
-  if(novo)return;
-  eqDocs(c);eqBoxes(c);
-  $("f-doc").onsubmit=async e=>{e.preventDefault();const fs=[...$("d-fich").files];if(!fs.length){msg("d-msg","Escolha o ficheiro.","err");return}
-    $("b-doc").disabled=!0;let ok=0;
-    for(const f of fs){if(f.size>20971520){msg("d-msg",f.name+": maior que 20 MB.","err");continue}
-      const ext=(f.name.split(".").pop()||"pdf").toLowerCase(),cam=`${c.id}/${crypto.randomUUID()}.${ext}`;
-      const up=await sb.storage.from("documentos").upload(cam,f,{contentType:f.type||"application/pdf",upsert:!1});
-      if(up.error){msg("d-msg","Falhou o envio de "+f.name+".","err");continue}
-      const tit=(fs.length>1||!$("d-tit").value.trim())?f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," "):$("d-tit").value.trim();
-      const ins=await sb.from("documentos").insert({cliente_id:c.id,tipo:$("d-tipo").value,titulo:tit,data:$("d-data").value||new Date().toISOString().slice(0,10),ficheiro:cam,tamanho:f.size,criado_por:SESS.user.email});
-      if(ins.error){await sb.storage.from("documentos").remove([cam]);msg("d-msg","Falhou o registo de "+f.name+".","err");continue}ok++}
-    $("b-doc").disabled=!1;if(ok){msg("d-msg",ok+" documento(s) carregado(s). O cliente já os vê na Área de cliente.","ok");$("d-fich").value="";$("d-tit").value=""}eqDocs(c)};
-  $("f-box").onsubmit=async e=>{e.preventDefault();const u=$("u-un").value.trim().toUpperCase();if(!u){$("u-un").focus();return}
-    const r=await sb.from("unidades").insert({cliente_id:c.id,unidade:u,descricao:$("u-de").value.trim()||null,contrato:$("u-ct").value.trim()||null,mensalidade:$("u-me").value===""?null:Number($("u-me").value),inicio:$("u-in").value||null,fim:$("u-fi").value||null});
-    if(r.error){toast("Não foi possível acrescentar.");return}$("f-box").reset();eqBoxes(c)};
-}
-async function eqDocs(c){const {data}=await sb.from("documentos").select("*").eq("cliente_id",c.id).order("data",{ascending:!1});desenharDocs($("e-docs"),data||[],!0)}
-async function apagarDoc(d,b){if(b.dataset.conf!=="1"){b.dataset.conf="1";b.textContent="Confirmar";setTimeout(()=>{b.dataset.conf="";b.textContent="Apagar"},4000);return}
-  await sb.storage.from("documentos").remove([d.ficheiro]);const r=await sb.from("documentos").delete().eq("id",d.id);if(r.error){toast("Não foi possível apagar.");return}toast("Documento apagado");eqDocs(SEL)}
-async function eqBoxes(c){const {data}=await sb.from("unidades").select("*").eq("cliente_id",c.id).order("unidade");const u=data||[];
-  $("e-boxes").innerHTML=u.length?u.map(x=>`<tr><td><b>${esc(x.unidade)}</b></td><td>${esc(x.descricao||"")}</td><td>${esc(x.contrato||"")}</td><td>${dmy(x.inicio)}</td><td>${x.fim?dmy(x.fim):"—"}</td><td class="num">${eur(x.mensalidade)}</td><td><button class="btn danger sm" type="button" data-ub="${x.id}">Tirar</button></td></tr>`).join(""):'<tr><td colspan="7" class="note">Sem boxes.</td></tr>';
-  $("e-boxes").querySelectorAll("[data-ub]").forEach(b=>b.onclick=async()=>{await sb.from("unidades").delete().eq("id",b.dataset.ub);eqBoxes(c)})}
-async function eqPedidos(){const {data}=await sb.from("pedidos").select("*, clientes(nome,codigo)").order("criado",{ascending:!1}).limit(100);const p=data||[];
-  const n=p.filter(x=>x.estado==="Novo").length;$("eq-n").textContent=n;$("eq-n").hidden=!n;
-  $("e-peds").innerHTML=p.length?p.map(x=>`<div class="row"><span class="tx"><b>${esc(x.tipo)} · ${esc(x.clientes?x.clientes.nome:"")}</b><small>${new Date(x.criado).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}${x.detalhes&&x.detalhes.data?" · para "+dmy(x.detalhes.data):""}${x.detalhes&&x.detalhes.morada?" · "+esc(x.detalhes.morada):""}${x.detalhes&&x.detalhes.texto?"<br>"+esc(x.detalhes.texto):""}</small></span><span class="ac"><select data-pe="${x.id}" aria-label="Estado">${["Novo","Em curso","Concluído"].map(s=>`<option ${s===x.estado?"selected":""}>${s}</option>`).join("")}</select></span></div>`).join(""):'<div class="empty">Sem pedidos.</div>';
-  $("e-peds").querySelectorAll("[data-pe]").forEach(s=>s.onchange=async()=>{await sb.from("pedidos").update({estado:s.value}).eq("id",s.dataset.pe);toast("Estado atualizado");eqPedidos()})}
 </script>
+<style>.reqcard{text-align:left;cursor:pointer;display:grid;gap:4px;color:var(--fg)}.reqcard b{font-family:var(--display);font-weight:600}.reqcard span{color:var(--muted);font-size:.9rem}.reqcard:hover{border-color:var(--accent)}</style>
 </body></html>
