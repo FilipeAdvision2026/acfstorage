@@ -3,7 +3,7 @@
    Dados fictícios guardados apenas nesta janela do navegador. */
 window.ACF_DEMO = !/github\.io$|acfstorage\.|acfadvision\./i.test(location.hostname);
 window.mockSB = function () {
-  const K = "acf_demo_db_v2", KS = "acf_demo_ses_v2";
+  const K = "acf_demo_db_v3", KS = "acf_demo_ses_v2";
   const ss = { get(k) { try { return JSON.parse(sessionStorage.getItem(k) || "null") } catch { return null } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)) } catch { } } };
   const uid = () => ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ Math.random() * 16 >> 4).toString(16));
   function seed() {
@@ -14,7 +14,7 @@ window.mockSB = function () {
      ["VS-0453", "M", "0453", [["Loiça", "Embalada em papel"], ["Candeeiro de pé", "Base desmontada"], ["Arquivo pessoal", "2 caixas de cartão"]]]]
       .forEach(([u, t, s, its]) => its.forEach(([i, d], n) => inv.push({ id: uid(), cliente_id: c1, origem: "acf", unidade: u, tamanho: t, selo: s, recolha: "2027-01-05", item: i, descricao: d, qtd: 1, ordem: n })));
     [["0001", "Frigorífico", 1, "Fundo esquerdo", 350], ["0002", "Caixas de mudança", 12, "Empilhadas à direita", null], ["0003", "Bicicleta de estrada", 1, "Junto à porta", 900]]
-      .forEach(([e, i, q, d, v], n) => inv.push({ id: uid(), cliente_id: c1, origem: "cliente", unidade: "B012", etiqueta: e, item: i, qtd: q, descricao: d, valor: v, ordem: n }));
+      .forEach(([e, i, q, d, v], n) => inv.push({ id: uid(), cliente_id: c1, origem: "cliente", por: n === 0 ? "acf" : null, unidade: "B012", etiqueta: e, item: i, qtd: q, descricao: d, valor: v, ordem: n }));
     return {
       clientes: [
         { id: c1, codigo: "D01", nome: "Cliente Exemplo", email: "cliente@exemplo.pt", nif: "500000000", telefone: "910000000", user_id: "demo-u1", ativo: true, pin: "4821", horario: "6:00–00:00, todos os dias", pagamento: "Débito direto", criado: hoje },

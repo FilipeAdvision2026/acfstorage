@@ -301,6 +301,17 @@ async function eqAbrir(c){SEL=c;eqLista();const novo=!c;c=c||{nome:"",email:"",c
      <div class="card sec"><h2>Inventário</h2>
       <p class="note" style="margin:0 0 10px">Valet Storage: preenchido pela ACF Storage+ na recolha. Self-storage: folha do cliente (só leitura aqui).</p>
       <div id="e-inv"></div>
+      <h3 style="margin:14px 0 6px;font-size:1rem">Levantamento inicial · self-storage</h3>
+      <p class="note" style="margin:0 0 8px">Quando a ACF faz o inventário da box. O cliente vê-o na folha dele e passa a mantê-lo; a ACF não se responsabiliza pelos bens.</p>
+      <form id="f-ss" class="grid2" novalidate>
+       <div class="field"><label for="s-box">Box</label><input id="s-box" placeholder="B012" list="s-boxes"><datalist id="s-boxes"></datalist></div>
+       <div class="field"><label for="s-et">Etiqueta</label><input id="s-et" placeholder="0001" inputmode="numeric"></div>
+       <div class="field"><label for="s-item">Item</label><input id="s-item" placeholder="Ex.: Frigorífico"></div>
+       <div class="field"><label for="s-qtd">Quantidade</label><input id="s-qtd" type="number" min="1" value="1"></div>
+       <div class="field"><label for="s-desc">Descrição / localização</label><input id="s-desc" placeholder="Ex.: fundo esquerdo"></div>
+       <div class="field"><label for="s-val">Valor indicado pelo cliente (€)</label><input id="s-val" type="number" min="0" step="1"></div>
+       <div style="grid-column:1/-1"><button class="btn ghost" type="submit" id="b-ss">+ Acrescentar à folha</button><div id="s-msg" class="msg" hidden></div></div>
+      </form>
       <h3 style="margin:14px 0 6px;font-size:1rem">Acrescentar item · Valet Storage</h3>
       <form id="f-inv" class="grid2" novalidate>
        <div class="field"><label for="i-box">Box Valet</label><input id="i-box" placeholder="VS-0451" list="i-boxes"><datalist id="i-boxes"></datalist></div>
@@ -338,11 +349,16 @@ async function eqAbrir(c){SEL=c;eqLista();const novo=!c;c=c||{nome:"",email:"",c
 async function eqInv(c){const {data}=await sb.from("inventario").select("*").eq("cliente_id",c.id).order("unidade").order("ordem");const I=data||[];
   const g={};I.forEach(x=>{(g[x.origem+"|"+x.unidade]=g[x.origem+"|"+x.unidade]||[]).push(x)});
   $("i-boxes").innerHTML=[...new Set(I.filter(x=>x.origem==="acf").map(x=>x.unidade))].map(u=>`<option value="${esc(u)}">`).join("");
-  $("e-inv").innerHTML=Object.keys(g).length?Object.entries(g).map(([k,its])=>{const [o,u]=k.split("|"),f=its[0];return `<div class="tbl" style="margin-bottom:10px"><b>${o==="acf"?"Valet":"Self-storage"} · ${esc(u)}</b> <small class="note">${o==="acf"?[f.tamanho?"tamanho "+esc(f.tamanho):"",f.selo?"selo "+esc(f.selo):"",f.recolha?"recolha "+dmy(f.recolha):""].filter(Boolean).join(" · "):"preenchido pelo cliente"}</small>
+  $("e-inv").innerHTML=Object.keys(g).length?Object.entries(g).map(([k,its])=>{const [o,u]=k.split("|"),f=its[0];return `<div class="tbl" style="margin-bottom:10px"><b>${o==="acf"?"Valet":"Self-storage"} · ${esc(u)}</b> <small class="note">${o==="acf"?[f.tamanho?"tamanho "+esc(f.tamanho):"",f.selo?"selo "+esc(f.selo):"",f.recolha?"recolha "+dmy(f.recolha):""].filter(Boolean).join(" · "):(its.some(x=>x.por==="acf")?"levantamento inicial pela ACF · mantido pelo cliente":"preenchido pelo cliente")}</small>
     <table><thead><tr>${o==="cliente"?"<th>Etiqueta</th>":""}<th>Item</th><th class="num">Qtd.</th><th>Descrição</th>${o==="cliente"?'<th class="num">Valor</th>':"<th>Foto</th><th></th>"}</tr></thead><tbody>${its.map(x=>`<tr>${o==="cliente"?`<td>${esc(x.etiqueta||"")}</td>`:""}<td>${esc(x.item)}</td><td class="num">${x.qtd||1}</td><td>${esc(x.descricao||"")}</td>${o==="cliente"?`<td class="num">${x.valor!=null?eur(x.valor):""}</td>`:`<td>${x.foto?`<button class="btn sm" type="button" data-if="${x.id}">Ver</button>`:"—"}</td><td><button class="btn danger sm" type="button" data-id="${x.id}">Tirar</button></td>`}</tr>`).join("")}</tbody></table></div>`}).join(""):'<div class="empty">Sem inventário registado.</div>';
   $("e-inv").querySelectorAll("[data-if]").forEach(b=>b.onclick=()=>abrirDoc({ficheiro:I.find(x=>x.id===b.dataset.if).foto}));
   $("e-inv").querySelectorAll("[data-id]").forEach(b=>b.onclick=async()=>{const x=I.find(y=>y.id===b.dataset.id);if(b.dataset.conf!=="1"){b.dataset.conf="1";b.textContent="Confirmar";setTimeout(()=>{b.dataset.conf="";b.textContent="Tirar"},4000);return}
     if(x.foto)await sb.storage.from("documentos").remove([x.foto]);await sb.from("inventario").delete().eq("id",x.id);eqInv(c)});
+  const {data:uu}=await sb.from("unidades").select("unidade").eq("cliente_id",c.id);$("s-boxes").innerHTML=[...new Set((uu||[]).map(x=>x.unidade).filter(x=>/^B\d/.test(x)))].map(u=>`<option value="${esc(u)}">`).join("");
+  $("f-ss").onsubmit=async e=>{e.preventDefault();const u=$("s-box").value.trim().toUpperCase(),it=$("s-item").value.trim();if(!u){$("s-box").focus();return}if(!it){$("s-item").focus();return}
+    const n=I.filter(x=>x.origem==="cliente"&&x.unidade===u),et=$("s-et").value.trim()||String(n.reduce((m,x)=>Math.max(m,parseInt(x.etiqueta)||0),0)+1).padStart(4,"0");
+    const r=await sb.from("inventario").insert({cliente_id:c.id,origem:"cliente",por:"acf",unidade:u,etiqueta:et,item:it,qtd:parseInt($("s-qtd").value)||1,descricao:$("s-desc").value.trim()||null,valor:$("s-val").value===""?null:Number($("s-val").value),ordem:n.length});
+    if(r.error){msg("s-msg","Não foi possível acrescentar.","err");return}msg("s-msg","Acrescentado à folha da box "+u+".","ok");$("s-item").value="";$("s-desc").value="";$("s-val").value="";$("s-et").value="";$("s-qtd").value=1;$("s-item").focus();eqInv(c)};
   $("f-inv").onsubmit=async e=>{e.preventDefault();const u=$("i-box").value.trim().toUpperCase(),it=$("i-item").value.trim();if(!u){$("i-box").focus();return}if(!it){$("i-item").focus();return}
     $("b-inv").disabled=!0;let foto=null;const f=$("i-foto").files[0];
     if(f){const cam=`${c.id}/inventario/${crypto.randomUUID()}.${(f.name.split(".").pop()||"jpg").toLowerCase()}`;const up=await sb.storage.from("documentos").upload(cam,f,{contentType:f.type||"image/jpeg",upsert:!1});if(up.error){msg("i-msg","Falhou o envio da fotografia.","err");$("b-inv").disabled=!1;return}foto=cam}
